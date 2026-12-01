@@ -1,0 +1,147 @@
+"""Track 1. When a market says 70%, does it happen 70% of the time?
+
+Unit: one market, scored at its earliest dated probability in ForecastBench
+(the freeze value of the first question set it appeared in, or a later horizon
+value if that came first). One row per market keeps a market that sat in ten
+question sets from counting ten times.
+
+Outputs per platform: market count, Brier score, Brier skill against the
+platform's own base rate, expected calibration error (ECE) with a market
+bootstrap interval, the Murphy decomposition and the reliability table.
+"""
+
+from __future__ import annotations
+
+import numpy as np
+import pandas as pd
+
+from .. import results, stats
+from ..schema import validate
+from ..sources import forecastbench as fb
+
+PLATFORMS = ("polymarket", "manifold", "metaculus", "infer")
+N_BOOT = 2000
+
+
+def per_platform(first: pd.DataFrame, n_boot: int = N_BOOT, seed: int = 0) -> dict:
+    out = {}
+    for plat in PLATFORMS:
+        d = first[first["platform"] == plat]
+        if d.empty:
+            continue
+        p, y = d["p"].to_numpy(), d["y"].to_numpy()
+        n = len(d)
+        draws = stats.fast_index_bootstrap(n, n_boot, seed)
+        b_draw = np.array([stats.brier(p[i], y[i]) for i in draws])
+        # ECE is biased upward in small samples, so compare it with the ECE that
+        # perfectly calibrated prices would show at the same n and price mix.
+        rng = np.random.default_rng(seed + 1)
+        e_null = np.array([stats.ece(p, rng.random(n) < p) for _ in range(n_boot)])
+        base = y.mean()
+        mu = stats.murphy(p, y)
+        out[plat] = {
+            "n": n,
+            "brier": stats.brier(p, y),
+            "brier_ci": stats.ci(b_draw),
+            "brier_base_rate": stats.brier(np.full(n, base), y),
+            "skill": 1 - stats.brier(p, y) / stats.brier(np.full(n, base), y),
+            "ece": stats.ece(p, y),
+            "ece_null_p95": float(np.percentile(e_null, 95)),
+            "ece_null_median": float(np.median(e_null)),
+            "ece_p": float((e_null >= stats.ece(p, y)).mean()),
+            "log_loss": stats.log_loss(p, y),
+            "mean_price": float(p.mean()),
+            "yes_rate": float(base),
+            "median_days": float(d["days_to_resolution"].median()),
+            "murphy": mu,
+            "table": stats.reliability(p, y).to_dict("records"),
+        }
+    return out
+
+
+def figure(res: dict, path) -> None:
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    fig, axes = plt.subplots(1, 4, figsize=(16, 4.4), sharey=True)
+    for ax, plat in zip(axes, PLATFORMS):
+        t = pd.DataFrame(res[plat]["table"])
+        ax.plot([0, 1], [0, 1], color="#999", lw=1, ls="--")
+        ax.errorbar(t["price"], t["freq"], yerr=[t["freq"] - t["freq_lo"], t["freq_hi"] - t["freq"]],
+                    fmt="o", color="#1f5fa8", capsize=3)
+        for _, r in t.iterrows():
+            ax.annotate(str(int(r["n"])), (r["price"], r["freq"]), textcoords="offset points", xytext=(5, -10),
+                        fontsize=7, color="#555")
+        ax.set_title(f"{plat}  (n={res[plat]['n']}, ECE {res[plat]['ece']:.3f})", fontsize=10)
+        ax.set_xlabel("price at first observation")
+        ax.set_xlim(0, 1)
+        ax.set_ylim(0, 1)
+    axes[0].set_ylabel("share that resolved YES (Wilson 95%)")
+    fig.suptitle("Track 1: reliability by platform, one observation per market (ForecastBench)", fontsize=11)
+    fig.tight_layout()
+    fig.savefig(path, dpi=130)
+    plt.close(fig)
+
+
+def run(write: bool = True) -> dict:
+    obs = validate(fb.observations())
+    first = fb.first_observation(obs)
+    res = per_platform(first)
+    values = {
+        "n_markets": int(len(first)),
+        "n_observations": int(len(obs)),
+        "first_obs_median_days": float(first["days_to_resolution"].median()),
+    }
+    for plat, r in res.items():
+        for k in ("n", "brier", "skill", "ece", "log_loss", "mean_price", "yes_rate", "median_days"):
+            values[f"{plat}_{k}"] = r[k]
+        values[f"{plat}_brier_ci_low"], values[f"{plat}_brier_ci_high"] = r["brier_ci"]
+        for k in ("ece_null_p95", "ece_null_median", "ece_p"):
+            values[f"{plat}_{k}"] = r[k]
+        values[f"{plat}_reliability"] = r["murphy"]["reliability"]
+        values[f"{plat}_resolution"] = r["murphy"]["resolution"]
+    if write:
+        results.write("calibration", values, "observed",
+                      "ForecastBench, one observation per resolved market (earliest dated probability).")
+        results.FIGURES.mkdir(parents=True, exist_ok=True)
+        figure(res, results.FIGURES / "track1_reliability.png")
+        results.report("track1_calibration", render(res, values))
+    return {"values": values, "detail": res}
+
+
+def render(res: dict, v: dict) -> str:
+    lines = [
+        "# Track 1: calibration by platform",
+        "",
+        "Generated by `seventypercent calibration`. Every figure is in `results/calibration.json`.",
+        "",
+        f"{v['n_markets']:,} resolved markets from ForecastBench, each scored once at its earliest dated "
+        f"probability (median {v['first_obs_median_days']:.0f} days before resolution). "
+        f"{v['n_observations']:,} dated probabilities in all.",
+        "",
+        "| Platform | Markets | Brier [95% CI] | Skill vs base rate | ECE | ECE if calibrated (95th pct) | p | Mean price | YES rate |",
+        "|---|---:|---|---:|---:|---:|---:|---:|---:|",
+    ]
+    for plat, r in res.items():
+        lines.append(
+            f"| {plat} | {r['n']:,} | {r['brier']:.3f} [{r['brier_ci'][0]:.3f}, {r['brier_ci'][1]:.3f}] | "
+            f"{r['skill']:.2f} | {r['ece']:.3f} | {r['ece_null_p95']:.3f} | {r['ece_p']:.3f} | "
+            f"{r['mean_price']:.3f} | {r['yes_rate']:.3f} |"
+        )
+    lines += ["", "Brier scores are not comparable across platforms: each platform's questions differ in "
+              "difficulty and horizon. Compare calibration (ECE, the reliability tables) across platforms, and "
+              "accuracy only within a platform or on shared questions (track 4).", "",
+              "ECE is biased upward in small samples. The 'ECE if calibrated' column is the 95th percentile of the "
+              "ECE that perfectly calibrated prices would produce with the same markets (outcomes redrawn from the "
+              "prices 2,000 times); p is the share of those draws at least as large as the observed ECE. A small p "
+              "means the miscalibration is larger than sampling noise.", ""]
+    for plat, r in res.items():
+        lines += [f"## {plat}", "", "| Price bin | Markets | Mean price | Resolved YES | Wilson 95% |", "|---|---:|---:|---:|---|"]
+        for t in r["table"]:
+            lines.append(f"| {t['lo']:.2f} to {t['hi']:.2f} | {t['n']} | {t['price']:.3f} | {t['freq']:.3f} | "
+                         f"[{t['freq_lo']:.3f}, {t['freq_hi']:.3f}] |")
+        lines.append("")
+    lines += ["![reliability](figures/track1_reliability.png)", ""]
+    return "\n".join(lines)

@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.venv/
+build/
+dist/
+# Downloaded data lives in ~/.cache/seventypercent, never here.
+data/
+*.zip

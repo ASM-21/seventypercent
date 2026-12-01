@@ -1,0 +1,15 @@
+# Tracks
+
+Each track is independent: its own module in `src/seventypercent/tracks/`, its own `results/<track>.json`, its
+own report, and its own command (`seventypercent <command>`).
+
+| # | Command | Question | Unit and interval |
+|---|---|---|---|
+| 1 | `calibration` | When a market says 70%, does it happen 70% of the time? | First price per market; ECE against a calibrated null |
+| 2 | `longshot` | Are longshots overpriced? | Recalibration slope; market or event bootstrap |
+| 3 | `horizon` | Does accuracy or bias change with time to resolution? | Every dated price; market bootstrap; within-market pairs |
+| 4 | `venues` | Real money vs play money on the same question | Polymarket and Manifold pairs; pair bootstrap |
+| 5 | `experts` | Do superforecasters beat the market? | ForecastBench July 2024 round; question bootstrap |
+| 6 | `correlated` | Were 2026 midterm prices underconfident? | Poisson-binomial and a shared national shock |
+| 7 | `audit` | Do the datasets behave as they claim? | Integrity checks |
+| 8 | `falsify` | Do tracks 1 and 2 survive other reasonable choices? | 13 attacks per venue; one synthetic check |

@@ -1,0 +1,67 @@
+# seventypercent
+
+When a prediction market says 70%, does it happen 70% of the time? This repository tests eight folk claims about
+prediction markets against public resolved-market data, tries to break each answer, and fails its own build if
+the prose drifts from the numbers.
+
+## What it finds
+
+- Polymarket is close to calibrated: expected calibration error 0.017, inside what perfectly calibrated prices
+  would show (p = 0.43, 1,573 markets). The result is fragile and fails 2 of 12 robustness attacks. Manifold is
+  miscalibrated beyond noise (p = 0.0095).
+- Longshots are overpriced on both. Calibration slope 1.14 [1.03, 1.27] on Polymarket, 1.34 [1.11, 1.64] on
+  Manifold; buying every Polymarket market under 15% lost 47% per dollar [−73%, −16%] before fees. It survives
+  13 of 13 attacks in direction.
+- The pattern grows with horizon, as Page and Clemen (2013) found on InTrade.
+- Real money and play money score the same on the same 147 questions; Polymarket moves first.
+- The superforecasters' edge over the market in ForecastBench's July 2024 round shrinks to
+  −0.026 [−0.056, +0.004] once five questions settled during a nine-day information gap are removed.
+- Kalshi's 2026 midterm favourites at 90% or more never lost (375 races, 10.7 upsets implied). A shared
+  national swing explains the party split, not that.
+- Lifetime average prices manufacture an apparent longshot bias on their own, so slopes computed on them are
+  not evidence. One public dataset's Polymarket average column is defective.
+
+Full argument, scope and falsification criteria: [FINDINGS.md](FINDINGS.md). Prior work: [LITERATURE.md](LITERATURE.md).
+
+## Why you can trust the numbers
+
+- Every source is pinned by git commit and sha256 and fetched at run time (`seventypercent fetch`).
+- Every figure in this README and FINDINGS.md is registered in `src/seventypercent/claims.py` against a key in
+  `results/`. `seventypercent claims` fails if one moves, if a required caveat is deleted, or if a withdrawn
+  claim reappears. Each of those checks is proved by a test that injects the failure.
+- Track 7 audits the data before anything is scored; track 8 re-runs the headlines under 13 alternative choices.
+- Intervals resample whole markets, events or question pairs, never rows.
+- Results computed on simulated data are labelled `synthetic` and the guard keeps them out of FINDINGS.md.
+
+## Run it
+
+```
+pip install -e ".[dev]"
+seventypercent all      # fetch, all eight tracks, then the prose guard
+pytest
+```
+
+One source (the Polymarket and Manifold pairs) has no upstream licence, so it is downloaded at run time and
+never committed. Everything else is redistributable under its own licence; see [NOTICE](NOTICE).
+
+## Tracks
+
+| Track | Claim | Report |
+|---|---|---|
+| 1 | 70% means 70% | [track1_calibration](reports/track1_calibration.md) |
+| 2 | Longshots are overpriced | [track2_longshot](reports/track2_longshot.md) |
+| 3 | Accuracy and bias by horizon | [track3_horizon](reports/track3_horizon.md) |
+| 4 | Real money vs play money | [track4_venues](reports/track4_venues.md) |
+| 5 | Superforecasters vs the market | [track5_experts](reports/track5_experts.md) |
+| 6 | Correlated election outcomes | [track6_correlated](reports/track6_correlated.md) |
+| 7 | Data audit | [track7_audit](reports/track7_audit.md) |
+| 8 | Trying to break tracks 1 and 2 | [track8_falsification](reports/track8_falsification.md) |
+
+## Not trading advice
+
+This is research on historical data. It opens no accounts, places no trades and models no fees beyond what is
+stated. Nothing here says anyone could profit.
+
+## Licence and citation
+
+Code under Apache-2.0. Data stays under its own licence. Cite with [CITATION.cff](CITATION.cff).

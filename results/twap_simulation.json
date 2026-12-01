@@ -1,0 +1,13 @@
+{
+ "notes": "Simulated calibrated martingale prices. Not data; used only to interpret TWAP slopes.",
+ "provenance": "synthetic",
+ "track": "twap_simulation",
+ "values": {
+  "sim_b_first": 0.9814970368466234,
+  "sim_b_mid": 1.0347518650160932,
+  "sim_b_twap": 2.0070086440222985,
+  "sim_b_twap_clipped_10_90": 1.9831890223637691,
+  "sim_n": 20000,
+  "sim_share_kept_10_90": 0.7139
+ }
+}

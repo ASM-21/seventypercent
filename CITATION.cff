@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "seventypercent: folk claims about prediction markets, tested on public resolved-market data"
+type: software
+authors:
+  - family-names: Morrissey
+    given-names: Andrew
+    orcid: "https://orcid.org/0009-0004-8758-2687"
+version: 0.1.0
+date-released: 2026-12-01
+license: Apache-2.0
+keywords:
+  - prediction markets
+  - calibration
+  - favourite-longshot bias
+  - forecasting
+  - reproducible research

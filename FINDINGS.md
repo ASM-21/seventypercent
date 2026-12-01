@@ -1,0 +1,121 @@
+# Findings
+
+Eight folk claims about prediction markets, tested against public resolved-market data. Each finding states its
+scope and what would overturn it. Every number here is recomputed from `results/` by `seventypercent claims`,
+which fails the build if the prose and the results disagree. What the literature already knew is in
+[LITERATURE.md](LITERATURE.md); most of what follows is a replication on newer data, not a discovery.
+
+Data: ForecastBench's market questions (Polymarket, Manifold, Metaculus, INFER; 2,279 resolved markets, prices
+dated July 2024 to November 2026), Anthral's Kalshi and Metaculus lifetime averages, 147 questions listed on
+both Polymarket and Manifold, and Kalshi's election-day prices on the 2026 midterms. Sources, licences and pins
+are in [NOTICE](NOTICE) and `src/seventypercent/registry.py`.
+
+## 1. "When Polymarket says 70%, it happens 70% of the time." Mostly holds, and it is fragile.
+
+Scored at each market's first observed price, Polymarket's expected calibration error is 0.017 against 0.025
+for the 95th percentile of what perfectly calibrated prices would show at the same sample size (p = 0.43, 1,573
+markets). Manifold's is 0.072 against 0.061 (p = 0.0095, 385 markets), so Manifold is miscalibrated beyond
+noise. Metaculus's community forecast passes (p = 0.85).
+
+Track 8 re-ran the test under 12 alternative choices. Polymarket fails 2 of 12: scored at each market's last
+observed price (p = 0.008) and restricted to markets due to close at least 180 days before the data ends
+(p = 0.038). Manifold fails 8 of 12, and passes when scored at the last observed price (p = 0.617), so its
+problem sits in early prices.
+
+Scope: resolved markets only. 76.5% of the Polymarket markets ForecastBench sampled have resolved, 47.2% of
+Manifold's and 32.2% of Metaculus's; the unresolved ones are mostly long-dated.
+
+Falsified if: the same test on all of a platform's markets, resolved and closed, puts Polymarket's ECE above the
+null 95th percentile at the first observed price.
+
+## 2. "Longshots are overpriced." Holds on both Polymarket and Manifold, not on Metaculus.
+
+The calibration slope b (above 1 means prices sit too close to 50%) is 1.14 [1.03, 1.27] on Polymarket and
+1.34 [1.11, 1.64] on Manifold, market bootstrap. In money terms, buying YES on every Polymarket market under 15%
+at its first price lost 47% per dollar [−73%, −16%] before fees, across 854 markets. Buying favourites over 85%
+returned +1.6% [−2.9%, +5.5%], which fees and spread would erase. Metaculus's community forecast goes the other
+way: b = 0.75 [0.57, 1.02], mildly overconfident.
+
+The slope stays above 1 in 13 of 13 attacks on both venues (clipping, bins, observation unit, question
+families, extremes removed, time split, resolution selection) and its interval excludes 1 in 11 of 13. The two
+that include 1 are the later half of the sample and markets due to close long before the data ends.
+
+Scope: point-in-time prices. Lifetime average prices cannot test this claim, because averaging alone pushes
+the slope far above 1 even when every price is calibrated (track 8 shows it on simulated markets). Track 2's
+Kalshi slope on lifetime averages, 1.42 [1.32, 1.54], is therefore not evidence either way.
+
+Falsified if: point-in-time Kalshi or Polymarket prices on a larger sample give a slope whose interval sits
+below 1.
+
+## 3. "The further out, the worse." Prices sharpen as resolution nears, and longshot overpricing grows with horizon.
+
+Within the same 837 markets, the Brier score falls from 0.129 at the earliest price (median 85 days out) to
+0.087 at the latest (median 25 days out), a change of −0.041 [−0.050, −0.032]; 72.5% of prices moved toward the
+eventual outcome. Across all markets, the slope rises from 1.09 at 7 to 30 days to 1.27 at 180 days or more,
+and on Polymarket to 1.45 [1.07, 2.19]. That matches the time-value explanation of Page and Clemen (2013): a
+dollar locked up for a year makes a cheap contract worth less than its odds.
+
+Scope: horizon bins compare different questions, and their intervals overlap. ForecastBench's resolution date
+is a scheduled date for 35 markets, so days to resolution is approximate (track 7). The within-market
+comparison does not depend on it.
+
+Falsified if: the within-market change in Brier score is zero or positive on another sample.
+
+## 4. "Real money beats play money." Not on the same question.
+
+On 147 questions listed on both Polymarket and Manifold, the two venues' Brier scores differ by less than
+0.005 at every checkpoint from 1 hour to 30 days before close, and every interval includes zero except one hour
+out: −0.0030 [−0.0059, −0.0004]. Polymarket does move first: its hourly price change predicts Manifold's next
+hour better than the reverse, by +0.049 [+0.025, +0.073], and it led in 63% of pairs.
+
+Manifold's miscalibration in finding 1 therefore more likely comes from which questions get asked on Manifold
+than from play money itself. That is an inference, not a test.
+
+Scope: questions popular enough to be listed on both, which are contested ones; at 30 days out both venues
+score worse than always answering the sample's own YES rate. 2023 to 2025.
+
+Falsified if: a larger set of matched questions shows a Brier gap whose interval excludes zero at a day or more
+out.
+
+## 5. "Superforecasters beat the market." Not shown here.
+
+On 57 resolved questions from ForecastBench's July 2024 round, the superforecaster median beat the frozen market
+price by −0.046 [−0.083, −0.010] in Brier score. But the forecasts were due nine days after the price was
+frozen, and Biden's withdrawal fell inside that window. Five questions whose answer was plausibly settled in the
+window carry 47% of the gap. Without them the gap is −0.026 [−0.056, +0.004], and every threshold for removing
+them gives an interval that includes zero. The removal rule was chosen after seeing the data and is
+conservative (it keeps Harris's nomination), so the cleaned gap is an upper bound on the superforecasters' edge.
+
+Scope: one round, 57 questions, a nine-day information gap.
+
+Falsified if: a round where forecasts and prices share one timestamp shows superforecasters ahead with an
+interval that excludes zero.
+
+## 6. "Election markets were underconfident in 2026." Partly a shared national swing, partly the longshot pattern again.
+
+The election-day favourite won 440 of 457 settled 2026 House, Senate and governor races on Kalshi. The prices
+implied 31.9 upsets; there were 17, and 16 of them went against Republican favourites. Read race by race that
+is b = 2.81, and 17 or fewer upsets has probability 0.0011 if races are independent. They are not: when about
+30% of the uncertainty is national, the lopsided party split stops being extraordinary (p = 0.069). The heavy
+favourites are not explained that way. The 375 races priced at 90% or more implied 10.7 upsets and produced
+none, and the 114 of those whose underdog traded above 3 cents implied 6.0 and produced none (p = 0.018 even at
+30% national uncertainty).
+
+Scope: one election. It cannot say how often this happens.
+
+Falsified if: the 2028 cycle, or past cycles, show heavy favourites losing at about the rate their prices imply.
+
+## 7. Two of the public datasets have defects worth knowing about.
+
+Anthral's lifetime average price for Polymarket ranks losers above winners in multi-outcome events (AUC 0.420,
+3,155 markets, where 0.5 is no information), while its Kalshi column passes (AUC 0.844). It is excluded here.
+ForecastBench is internally consistent (no market's outcome changes between resolution sets), but its
+resolution date is sometimes a scheduled date. Details in `reports/track7_audit.md`.
+
+## What this does not show
+
+- That anyone could profit. No fees, spreads, slippage or capital costs are modelled beyond the returns in
+  finding 2, and the favourite return there is inside its noise. This is research, not trading advice.
+- Anything about Kalshi at a point in time before election day; its only point-in-time sample here is the
+  midterms.
+- Causes. Liquidity, fees and who trades are not measured.
