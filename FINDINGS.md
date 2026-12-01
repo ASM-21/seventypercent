@@ -1,14 +1,14 @@
 # Findings
 
-Nine folk claims about prediction markets, tested against public resolved-market data. Each finding states its
+Ten folk claims about prediction markets, tested against public resolved-market data. Each finding states its
 scope and what would overturn it. Every number here is recomputed from `results/` by `seventypercent claims`,
 which fails the build if the prose and the results disagree. What the literature already knew is in
 [LITERATURE.md](LITERATURE.md); most of what follows is a replication on newer data, not a discovery.
 
 Data: ForecastBench's market questions (Polymarket, Manifold, Metaculus, INFER; 2,279 resolved markets, prices
 dated July 2024 to November 2026), Anthral's Kalshi and Metaculus lifetime averages, 147 questions listed on
-both Polymarket and Manifold, Kalshi's election-day prices on the 2026 midterms, and Marketlens's Polymarket
-order books with real bids and asks. Sources, licences and pins
+both Polymarket and Manifold, Kalshi's election-day prices on the 2026 midterms, Marketlens's Polymarket
+order books with real bids and asks, and a public collection of Kalshi's 15-minute crypto order books. Sources, licences and pins
 are in [NOTICE](NOTICE) and `src/seventypercent/registry.py`.
 
 ## 1. "When Polymarket says 70%, it happens 70% of the time." Mostly holds, and it is fragile.
@@ -136,10 +136,28 @@ longshot books bid 1 cent or less, so part of the pattern there is the price flo
 Falsified if: on a larger set of order books, backing favourites against longshots at the ask, after fees,
 returns an interval that sits above zero.
 
+## 9. "Thin markets are less accurate." Not detectably, when the question is held fixed.
+
+On 1,073 of Kalshi's 15-minute crypto windows (will BTC, ETH, SOL or XRP close above where the window opened,
+October 21 to 23, 2026), scored 5 minutes before close, the thinnest third of books within each asset scored the
+same as the deepest third: the difference in Brier score beyond what calibrated prices would get is
+0.000 [−0.027, +0.027]. Across 3 times before close, 2 ways of splitting, and Polymarket's books in finding 8,
+0 of 7 comparisons give an interval that excludes zero. Kagan and Baiocchi (2026) find Kalshi accuracy rising
+with volume across all its markets, which compares different questions; holding the question fixed, this
+sample can only rule out a gap larger than about 0.03.
+
+These markets also show no clear longshot pattern at a point in time: the slope 5 minutes out is
+1.04 [0.88, 1.26].
+
+Scope: one product over three days. The outcome is derived from the settlement index, not Kalshi's settlement
+record, and agrees with the side of 50% the last book sat on in every labelled window.
+
+Falsified if: on one fixed kind of question, the thinnest third of markets score worse than the deepest by an
+interval that excludes zero.
+
 ## What this does not show
 
 - That anyone could profit. Finding 8 models taker fees and the best bid and ask; depth, queue position,
   slippage and capital costs are not modelled. This is research, not trading advice.
-- Anything about Kalshi at a point in time before election day; its only point-in-time sample here is the
-  midterms.
-- Causes. Liquidity and who trades are not measured.
+- Anything about Kalshi at a point in time beyond the midterms and three days of 15-minute crypto windows.
+- Causes. Who trades is not measured, and liquidity only as resting depth at one moment.

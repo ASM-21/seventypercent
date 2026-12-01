@@ -14,3 +14,4 @@ own report, and its own command (`seventypercent <command>`).
 | 7 | `audit` | Do the datasets behave as they claim? | Integrity checks |
 | 8 | `falsify` | Do tracks 1 and 2 survive other reasonable choices? | 13 attacks per venue; one synthetic check |
 | 9 | `fees` | Does the longshot pattern survive fees and the spread? | Fee-rate sweep; Polymarket books; event bootstrap |
+| 10 | `liquidity` | Are thin markets less accurate on the same question? | Depth terciles; Kalshi 15-minute slot bootstrap |

@@ -5,7 +5,7 @@ import pandas as pd
 import pytest
 
 from seventypercent import results
-from seventypercent.tracks import audit, correlated, experts, falsification, fees
+from seventypercent.tracks import audit, correlated, experts, falsification, fees, liquidity
 
 from .conftest import needs_data
 
@@ -70,6 +70,9 @@ def test_a_shared_shock_widens_the_spread_but_keeps_the_mean():
     ("fees.ml_half_life_back_favourite_executable_none_ci_low", -1, 0),
     ("fees.ml_first_book_back_favourite_executable_none_ci_high", -1, 0),
     ("fees.ml_half_life_auc", 0.6, 1),
+    ("liquidity.kalshi_300s_n", 1073, 1073),
+    ("liquidity.comparisons_excluding_zero", 0, 0),
+    ("liquidity.kalshi_label_agrees_with_final_mid", 0.99, 1),
 ])
 def test_committed_headlines(key, lo, hi):
     assert lo <= results.value(key) <= hi
@@ -78,7 +81,7 @@ def test_committed_headlines(key, lo, hi):
 def test_synthetic_results_are_labelled():
     assert results.provenance("twap_simulation") == "synthetic"
     for t in ("calibration", "longshot", "horizon", "venues", "experts", "correlated", "audit", "falsification",
-              "fees"):
+              "fees", "liquidity"):
         assert results.provenance(t) == "observed"
 
 
@@ -93,6 +96,9 @@ def test_sources_load_with_expected_sizes():
     from seventypercent.sources import marketlens
 
     assert len(marketlens.markets()) == 2278
+    from seventypercent.sources import kalshi_crypto
+
+    assert int(kalshi_crypto.outcomes()["usable"].sum()) == 1073
 
 
 def test_fee_per_dollar_is_rate_times_one_minus_price():
@@ -124,3 +130,16 @@ def test_orientation_puts_the_cheap_side_first_and_flips_bid_and_ask():
     assert o["bid"].tolist() == pytest.approx([0.08, 0.18])
     assert o["ask"].tolist() == pytest.approx([0.12, 0.22])
     assert o["y"].tolist() == [0, 0]
+
+
+def test_calibrated_prices_have_zero_excess_brier_on_average():
+    rng = np.random.default_rng(1)
+    p = rng.uniform(0.02, 0.98, 200_000)
+    y = (rng.random(len(p)) < p).astype(float)
+    assert abs(liquidity.measures(p, y)["excess_brier"]) < 0.002
+    assert abs(liquidity.measures(p, y)["b"] - 1) < 0.03
+
+
+def test_terciles_are_equal_sized_even_with_ties():
+    t = liquidity.tercile(pd.Series([1.0] * 9))
+    assert t.value_counts().tolist() == [3, 3, 3]

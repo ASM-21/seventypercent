@@ -1,6 +1,6 @@
 # seventypercent
 
-When a prediction market says 70%, does it happen 70% of the time? This repository tests nine folk claims about
+When a prediction market says 70%, does it happen 70% of the time? This repository tests ten folk claims about
 prediction markets against public resolved-market data, tries to break each answer, and fails its own build if
 the prose drifts from the numbers.
 
@@ -21,6 +21,8 @@ the prose drifts from the numbers.
 - The longshot pattern does not pay a taker. Fading Polymarket longshots earned +1.3% per dollar at quoted
   prices, gone once prices are 1.7 cents worse; on real order books, backing favourites at the ask returned
   +0.2% [−1.4%, +1.7%] before fees.
+- Thin Kalshi books are no less accurate than deep ones on the same 15-minute crypto question (0 of 7
+  comparisons exclude zero); the sample rules out only gaps larger than about 0.03 in Brier score.
 - Lifetime average prices manufacture an apparent longshot bias on their own, so slopes computed on them are
   not evidence. One public dataset's Polymarket average column is defective.
 
@@ -41,12 +43,12 @@ Full argument, scope and falsification criteria: [FINDINGS.md](FINDINGS.md). Pri
 
 ```
 pip install -e ".[dev]"
-seventypercent all      # fetch, all nine tracks, then the prose guard
+seventypercent all      # fetch, all ten tracks, then the prose guard
 pytest
 ```
 
-One source (the Polymarket and Manifold pairs) has no upstream licence, so it is downloaded at run time and
-never committed. Everything else is redistributable under its own licence; see [NOTICE](NOTICE).
+Two sources (the Polymarket and Manifold pairs, and the Kalshi crypto order books) are downloaded at run
+time and never committed, because their data carries no licence of its own. Everything else is redistributable under its own licence; see [NOTICE](NOTICE).
 
 ## Tracks
 
@@ -61,6 +63,7 @@ never committed. Everything else is redistributable under its own licence; see [
 | 7 | Data audit | [track7_audit](reports/track7_audit.md) |
 | 8 | Trying to break tracks 1 and 2 | [track8_falsification](reports/track8_falsification.md) |
 | 9 | Does the longshot pattern survive fees and spreads | [track9_fees](reports/track9_fees.md) |
+| 10 | Are thin markets less accurate | [track10_liquidity](reports/track10_liquidity.md) |
 
 ## Not trading advice
 

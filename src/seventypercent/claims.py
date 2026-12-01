@@ -24,7 +24,7 @@ from . import results as res
 
 SCANNED = (
     "README.md", "FINDINGS.md", "LITERATURE.md", "BLOCKERS.md", "CONTRIBUTING.md", "ROADMAP.md", "TRACKS.md",
-    "reports/track2_longshot.md", "reports/track8_falsification.md", "reports/track9_fees.md",
+    "reports/track2_longshot.md", "reports/track8_falsification.md", "reports/track9_fees.md", "reports/track10_liquidity.md",
 )
 MINUS = "−"
 
@@ -186,6 +186,16 @@ FIGURES: tuple[Figure, ...] = (
     Figure(("fees.ml_half_life_back_longshot_executable_none",), lambda v: f"lost {abs(v) * 100:.0f}% per dollar",
            F, "longshots at ask"),
     Figure(("fees.ml_half_life_longshot_bid_at_most_1c",), pct(0), F, "longshot books on the price floor"),
+    # Finding 9
+    Figure(("liquidity.kalshi_300s_n",), integer, F, "Kalshi crypto windows"),
+    Figure(("liquidity.kalshi_300s_within_asset_thin_minus_deep_excess_brier",
+            "liquidity.kalshi_300s_within_asset_thin_minus_deep_excess_brier_ci_low",
+            "liquidity.kalshi_300s_within_asset_thin_minus_deep_excess_brier_ci_high"),
+           lambda v, lo, hi: f"{signed(3)(v)} {interval(signed(3))(lo, hi)}", F, "thin minus deep, 5 minutes"),
+    Figure(("liquidity.comparisons_excluding_zero", "liquidity.comparisons"), ratio, RF, "liquidity comparisons"),
+    Figure(("liquidity.kalshi_300s_overall_b", "liquidity.kalshi_300s_overall_b_ci_low",
+            "liquidity.kalshi_300s_overall_b_ci_high"), lambda b, lo, hi: f"{b:.2f} [{lo:.2f}, {hi:.2f}]", F,
+           "Kalshi crypto slope 5 minutes out"),
 )
 
 
@@ -206,6 +216,7 @@ REQUIRED_CAVEATS: tuple[Caveat, ...] = (
     Caveat("FINDINGS.md", "not evidence either way", "TWAP slopes are mechanically inflated"),
     Caveat("FINDINGS.md", "That is an inference, not a test", "finding 4's play-money explanation is untested"),
     Caveat("FINDINGS.md", "A maker resting at the bid", "finding 8 models takers only"),
+    Caveat("FINDINGS.md", "can only rule out a gap larger than", "finding 9 is a null with limited power"),
     Caveat("README.md", "fragile", "the Polymarket calibration result fails some attacks"),
     Caveat("README.md", "Not trading advice", "research only"),
     Caveat("README.md", "Page and Clemen (2013)", "the horizon result is a replication"),
@@ -227,6 +238,7 @@ OVERCLAIMS: tuple[Overclaim, ...] = (
     Overclaim(r"\b(we|this repo(sitory)?) (discovered|discovers|is the first)\b",
               "LITERATURE.md shows the core results were known"),
     Overclaim(r"\b(guaranteed|risk-free|free money|easy profit)\b", "no profitability is shown"),
+    Overclaim(r"\bliquidity (does not|doesn't) matter\b", "finding 9 cannot rule out gaps under about 0.03"),
     Overclaim(r"\bTODO\b|\bFIXME\b|YOUR-USERNAME|lorem ipsum", "placeholder", blockquote_ok=False),
 )
 

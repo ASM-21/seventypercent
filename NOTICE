@@ -8,6 +8,9 @@ Code is licensed under the Apache License 2.0. Data is not part of that licence 
 - Kalshi 2026 midterms (Div770770/kalshi-midterms-2026): CC BY 4.0.
 - Polymarket historical data (marketlenstrade/polymarket-historical-data): CC BY 4.0, by Marketlens,
   https://marketlens.trade. Only markets.csv and snapshots.csv are used.
+- Kalshi 15-minute crypto order books (prieslei/kalshi-crypto-orderbook-dataset): documentation under MIT; the
+  data is derived from Kalshi's public endpoints and governed by Kalshi's terms. Downloaded at run time only and
+  never redistributed here.
 - Manifold and Polymarket pairs (wrongshot/manifold-polymarket-pairs): no licence published. Downloaded at run
   time only and never redistributed here.
 

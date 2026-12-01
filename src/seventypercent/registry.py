@@ -115,6 +115,20 @@ SOURCES: dict[str, Source] = {
         citation="Marketlens (2026). Polymarket historical data, https://marketlens.trade.",
         note="Polymarket order book summaries every 5 minutes for 2,278 markets in 7 events, June to September 2026.",
     ),
+    "kalshi_crypto": Source(
+        key="kalshi_crypto",
+        repo="prieslei/kalshi-crypto-orderbook-dataset",
+        commit="2fd65eb0a92358df26a420fecac6fc43d56a97e2",
+        licence="MIT for the documentation; the data is derived from Kalshi's public endpoints under Kalshi's terms",
+        redistributable=False,
+        files={
+            "data/kl_2026-10-21.parquet": "be48e443cbd98e13740bda2aa7942ba72611ad66b8cebffa13c9e957bce67e10",
+            "data/kl_2026-10-22.parquet": "42f6b7606010b4fd6a759738bc87581df7ed0f0a940df58ec95edda80ca8eb1c",
+            "data/kl_2026-10-23.parquet": "ab1f31062819bc92472af4c293ed1c8f4169b407d00e4391ea84f3d8235e3b10",
+        },
+        citation="Prieslei (2026). Kalshi 15-minute crypto markets, order book dataset.",
+        note="Kalshi BTC, ETH, SOL and XRP 15-minute markets, order book every 5 seconds, Oct 21 to 23, 2026 (UTC).",
+    ),
 }
 
 
