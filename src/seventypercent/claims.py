@@ -27,6 +27,7 @@ SCANNED = (
     "reports/track2_longshot.md", "reports/track8_falsification.md", "reports/track9_fees.md", "reports/track10_liquidity.md",
     "reports/track11_makers.md",
     "reports/track12_worldcup.md",
+    "reports/track13_momentum.md",
 )
 MINUS = "−"
 
@@ -50,6 +51,15 @@ def interval(fmt: Callable[[float], str]) -> Callable[[float, float], str]:
 def cents_ci(v: float, lo: float, hi: float) -> str:
     c = signed(1)
     return f"{c(v * 100)} cents [{c(lo * 100)}, {c(hi * 100)}]"
+
+
+def points_ci(v: float, lo: float, hi: float) -> str:
+    c = signed(1)
+    return f"{c(v * 100)} points [{c(lo * 100)}, {c(hi * 100)}]"
+
+
+def coef_ci(v: float, lo: float, hi: float) -> str:
+    return f"{signed(2)(v)} {interval(signed(2))(lo, hi)}"
 
 
 def integer(v: float) -> str:
@@ -256,6 +266,21 @@ FIGURES: tuple[Figure, ...] = (
             "worldcup.kalshi_minus_polymarket_brier_ci_high"),
            lambda v, lo, hi: f"{signed(3)(v)} {interval(signed(3))(lo, hi)}", F, "Kalshi minus Polymarket, 64"),
     Figure(("worldcup.kalshi_polymarket_matches",), lambda v: f"{int(v)} group matches", F, "Kalshi-Polymarket n"),
+    Figure(("momentum.fb_markets_c", "momentum.fb_markets_c_ci_low", "momentum.fb_markets_c_ci_high"), coef_ci, R,
+           "momentum c, README"),
+    Figure(("momentum.fb_markets_c", "momentum.fb_markets_c_ci_low", "momentum.fb_markets_c_ci_high"), coef_ci, F, "momentum c, ForecastBench markets"),
+    Figure(("momentum.ml_c", "momentum.ml_c_ci_low", "momentum.ml_c_ci_high"), coef_ci, F, "momentum c, Marketlens"),
+    Figure(("momentum.fb_markets_n",), lambda v: f"{int(v):,} ForecastBench market pairs", F, "momentum FB pairs"),
+    Figure(("momentum.ml_n",), lambda v: f"{int(v):,} Marketlens", F, "momentum ML pairs"),
+    Figure(("momentum.fb_median_days",), lambda v: f"{v:.0f} days apart", F, "momentum gap days"),
+    Figure(("momentum.fb_markets_mid_n",), lambda v: f"{int(v)} pairs", F, "momentum mid pairs"),
+    Figure(("momentum.fb_markets_clusters",), lambda v: f"{int(v)} ForecastBench markets", F, "momentum FB markets"),
+    Figure(("momentum.ml_clusters",), lambda v: f"{int(v)} Marketlens events", F, "momentum ML events"),
+    Figure(("momentum.fb_markets_mid_gap", "momentum.fb_markets_mid_gap_ci_low", "momentum.fb_markets_mid_gap_ci_high"), points_ci, F, "momentum mid gap, FB markets"),
+    Figure(("momentum.fb_manifold_mid_gap", "momentum.fb_manifold_mid_gap_ci_low", "momentum.fb_manifold_mid_gap_ci_high"), points_ci, F, "momentum mid gap, Manifold"),
+    Figure(("momentum.fb_polymarket_mid_gap", "momentum.fb_polymarket_mid_gap_ci_low", "momentum.fb_polymarket_mid_gap_ci_high"), points_ci, F, "momentum mid gap, Polymarket"),
+    Figure(("momentum.ml_mid_gap", "momentum.ml_mid_gap_ci_low", "momentum.ml_mid_gap_ci_high"), points_ci, F, "momentum mid gap, Marketlens"),
+    Figure(("momentum.fb_metaculus_mid_gap", "momentum.fb_metaculus_mid_gap_ci_low", "momentum.fb_metaculus_mid_gap_ci_high"), points_ci, F, "momentum mid gap, Metaculus"),
 )
 
 
@@ -282,6 +307,8 @@ REQUIRED_CAVEATS: tuple[Caveat, ...] = (
     Caveat("FINDINGS.md", "can never be draws", "finding 11 rests on the knockout labels"),
     Caveat("FINDINGS.md", "Scope: one tournament's group stage", "findings 11 and 12 are one tournament"),
     Caveat("FINDINGS.md", "six comparisons", "finding 12 runs several pairwise tests"),
+    Caveat("FINDINGS.md", "it is a lead, not a result", "finding 13's mid-price cut was chosen after looking"),
+    Caveat("FINDINGS.md", "Scope: two snapshots per question", "finding 13 sees no price path"),
     Caveat("README.md", "fragile", "the Polymarket calibration result fails some attacks"),
     Caveat("README.md", "Not trading advice", "research only"),
     Caveat("README.md", "Page and Clemen (2013)", "the horizon result is a replication"),
@@ -308,6 +335,8 @@ OVERCLAIMS: tuple[Overclaim, ...] = (
               "finding 10: the resting side lost overall and its longshot gain depends on weighting"),
     Overclaim(r"\b(Kalshi|Polymarket) (is|was) (the )?most accurate\b",
               "finding 12: one tournament, and Kalshi and Polymarket are not distinguishable"),
+    Overclaim(r"\b(prediction )?markets (do )?(underreact|have momentum)\b",
+              "finding 13: the test set out finds no momentum; the mid-price cut is exploratory"),
     Overclaim(r"\bTODO\b|\bFIXME\b|YOUR-USERNAME|lorem ipsum", "placeholder", blockquote_ok=False),
 )
 

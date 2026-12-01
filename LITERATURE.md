@@ -35,6 +35,14 @@ figure recomputed and attacked.
   Economica. An early test of how bookmakers price football results, draws included. Findings 11 and 12 are
   on prediction-market venues rather than bookmakers, on one tournament. Read from the listing only.
 
+## Momentum and reaction to news
+
+- Angelini, G., De Angelis, L. and Singleton, C. (2022). Informational efficiency and behaviour within in-play
+  prediction markets. International Journal of Forecasting 38(1), 282 to 299. On 1,004 English Premier League
+  matches on Betfair: a reverse favourite-longshot bias before kick-off, and in play an overreaction to early
+  goals by favourites and an underreaction to late goals by longshots. Finding 13 asks the slower question,
+  over days and hours rather than minutes, on event markets rather than football. Read from the abstract only.
+
 ## Where this repository differs
 
 - It tests calibration against the noise floor (a null ECE at the same sample size) rather than reading a

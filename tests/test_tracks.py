@@ -5,7 +5,7 @@ import pandas as pd
 import pytest
 
 from seventypercent import results
-from seventypercent.tracks import audit, correlated, experts, falsification, fees, liquidity, makers, worldcup
+from seventypercent.tracks import audit, correlated, experts, falsification, fees, liquidity, makers, momentum, worldcup
 
 from .conftest import needs_data
 
@@ -81,6 +81,12 @@ def test_a_shared_shock_widens_the_spread_but_keeps_the_mean():
     ("worldcup.group_draw_gap_ci_high", 0, 1),
     ("worldcup.common_polymarket_minus_kalshi_brier_ci_low", -1, 0),
     ("worldcup.common_consensus_minus_best_brier_ci_low", -1, 0),
+    ("momentum.fb_markets_c_ci_low", -1, 0),
+    ("momentum.fb_markets_c_ci_high", 0, 1),
+    ("momentum.ml_c_ci_low", -1, 0),
+    ("momentum.ml_c_ci_high", 0, 1),
+    ("momentum.ml_mid_gap_ci_low", -1, 0),
+    ("momentum.fb_manifold_mid_gap_ci_low", 0, 1),
     ("makers.share_at_touch", 0.8, 1),
     ("makers.all_maker_per_contract_ci_high", -1, 0),
     ("makers.longshot_maker_per_trade_ci_low", 0, 1),
@@ -94,7 +100,7 @@ def test_committed_headlines(key, lo, hi):
 def test_synthetic_results_are_labelled():
     assert results.provenance("twap_simulation") == "synthetic"
     for t in ("calibration", "longshot", "horizon", "venues", "experts", "correlated", "audit", "falsification",
-              "fees", "liquidity", "makers", "worldcup"):
+              "fees", "liquidity", "makers", "momentum", "worldcup"):
         assert results.provenance(t) == "observed"
 
 
@@ -192,6 +198,29 @@ def test_maker_earnings_split_into_spread_and_outcome():
     assert v["x_spread_per_contract"] + v["x_outcome_per_contract"] == pytest.approx(v["x_maker_per_contract"])
     assert v["x_taker_return"] == pytest.approx(-(0.45 + 3 * -0.4) / (0.45 + 3 * 0.6))
     assert v["x_maker_per_trade"] == pytest.approx((0.45 - 0.4) / 2)
+
+
+def test_momentum_fit_recovers_known_coefficients():
+    rng = np.random.default_rng(0)
+    n = 40_000
+    before = rng.uniform(0.05, 0.95, n)
+    now = np.clip(before + rng.normal(0, 0.1, n), 0.02, 0.98)
+    x1 = np.log(now / (1 - now))
+    x2 = x1 - np.log(before / (1 - before))
+    y = (rng.uniform(size=n) < 1 / (1 + np.exp(-(0.2 + 1.3 * x1 + 0.5 * x2)))).astype(float)
+    a, b, c = momentum.fit(now, before, y)
+    assert (a, b, c) == pytest.approx((0.2, 1.3, 0.5), abs=0.08)
+
+
+def test_momentum_gaps_on_a_toy_sample():
+    now = np.array([0.35, 0.45, 0.55, 0.65])
+    before = np.array([0.30, 0.50, 0.50, 0.70])
+    y = np.array([1.0, 0.0, 1.0, 0.0])
+    # Tenth 3: rose 0.35 -> y-p 0.65; tenth 4: fell 0.45 -> -0.45; no tenth has both.
+    assert np.isnan(momentum.binned_gap(now, before, y))
+    rose = ((1 - 0.35) + (1 - 0.55)) / 2
+    fell = ((0 - 0.45) + (0 - 0.65)) / 2
+    assert momentum.mid_gap(now, before, y) == pytest.approx(rose - fell)
 
 
 def test_three_outcome_brier_and_log_loss():

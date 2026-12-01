@@ -25,6 +25,7 @@ TRACKS = {
     "liquidity": "liquidity",
     "makers": "makers",
     "worldcup": "worldcup",
+    "momentum": "momentum",
 }
 
 

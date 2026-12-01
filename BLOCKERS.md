@@ -11,3 +11,7 @@ What limited the analysis, and what would lift each limit.
   never committed; a licence from its author would allow shipping it.
 - **Unresolved markets.** Only resolved markets can be scored, and resolution skews toward short-dated questions.
   The fix is time: re-running after more markets resolve.
+- **Lead-lag between venues.** pm-watcher keeps every price change on four venues during the 2026 World Cup,
+  but the series are sparse (a median of 13 recorded changes per outcome on Polymarket, 114 on Kalshi), and
+  minute, quarter-hour and hourly changes correlate about 0.01 to 0.05 across venues even though levels
+  correlate about 0.85. That is too little to say which venue leads. Tick-level data from the venues would lift it.

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0
+
+- Track 13: momentum. Outcome on current price and last move, on ForecastBench's 14-day pairs and Marketlens's
+  Polymarket books. New finding 13: no momentum in the test set out; an exploratory mid-price cut shows risers
+  beating fallers on Manifold, not on Polymarket's books. Lead-lag between venues recorded as a blocker.
+
 ## 0.4.0
 
 - Track 12: the 2026 World Cup's closing prices on four venues (pm-watcher's archive, a seventh pinned source

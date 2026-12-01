@@ -1,6 +1,6 @@
 # Findings
 
-Thirteen folk claims about prediction markets, tested against public resolved-market data. Each finding states its
+Fourteen folk claims about prediction markets, tested against public resolved-market data. Each finding states its
 scope and what would overturn it. Every number here is recomputed from `results/` by `seventypercent claims`,
 which fails the build if the prose and the results disagree. What the literature already knew is in
 [LITERATURE.md](LITERATURE.md); most of what follows is a replication on newer data, not a discovery.
@@ -225,6 +225,30 @@ to 1.
 
 Falsified if: over several tournaments, Polymarket's paired Brier score beats Kalshi's by an interval that
 excludes zero, or the venue average beats the best single venue.
+
+## 13. "Prices underreact: a market that just rose keeps rising." Not in the test set out. One exploratory cut points that way on play money.
+
+If prices are efficient, the last move tells you nothing about the outcome once you know the current price. A
+logistic fit of the outcome on the current price and the last move, both in log-odds, puts the coefficient on
+the move at −0.01 [−0.30, +0.28] on 1,422 ForecastBench market pairs observed 14 days apart, and
+−0.03 [−0.26, +0.22] on 1,362 Marketlens Polymarket markets between a quarter and half of their recorded life.
+Above zero would be momentum. Neither interval shows it, and neither rules out a modest effect either way.
+
+Looking price tenth by price tenth, the pattern sits in the middle of the range. Among ForecastBench markets
+priced 30% to 70%, the ones that had risen resolved YES +19.8 points [+8.8, +30.2] more often, relative to their
+price, than the ones that had fallen, on 269 pairs. Most of that is Manifold, +28.4 points [+12.4, +43.4].
+Polymarket's is +12.9 points [−2.1, +29.4], and Polymarket's books over hours show +1.7 points [−12.7, +15.3].
+That cut was picked after seeing which tenths drove the pattern, so it is a lead, not a result. Metaculus's
+community forecast, which is not a market, shows the same carry-over, +22.0 points [+4.5, +38.0], which fits a
+forecast that is built to update slowly.
+
+Angelini, De Angelis and Singleton (2022) found in-play football prices on Betfair overreacting to some goals and
+underreacting to others; see LITERATURE.md.
+
+Scope: two snapshots per question, not a price path; 639 ForecastBench markets and 98 Marketlens events.
+
+Falsified if: on a fresh sample, mid-range Polymarket risers beat fallers by an interval that excludes zero
+(which would make the lead a finding), or the coefficient on the last move excludes zero in either direction.
 
 ## What this does not show
 
