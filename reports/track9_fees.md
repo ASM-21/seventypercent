@@ -18,13 +18,13 @@ The break-even half-spread is the amount added to every price paid at which the 
 
 ## Part B: Marketlens order books
 
-2,278 Polymarket markets in 571 events across 7 samples (Bitcoin up-or-down, MLB, World Cup final day, UFC 330, Counter-Strike, New York temperature, Apple weekly price). Each market is scored at its first two-sided book at or after the stated share of its recorded life and oriented so the cheaper side is the longshot. AUC checks that the book belongs to the first listed outcome (0.5 would mean no relation to who won).
+2,278 Polymarket markets in 143 events across 7 samples (Bitcoin up-or-down, MLB, World Cup final day, UFC 330, Counter-Strike, New York temperature, Apple weekly price). Each market is scored at its first two-sided book at or after the stated share of its recorded life and oriented so the cheaper side is the longshot. AUC checks that the book belongs to the first listed outcome (0.5 would mean no relation to who won).
 
 | Snapshot | Markets | Events | AUC | Median spread | Slope b [95% CI] | b, spread at most 10c |
 |---|---:|---:|---:|---:|---|---|
-| first book | 2,160 | 559 | 0.722 | 0.040 | 0.86 [0.73, 1.02] | 0.90 [0.73, 1.10] (n = 1,569) |
-| quarter life | 1,635 | 531 | 0.803 | 0.060 | 1.01 [0.88, 1.15] | 1.00 [0.85, 1.18] (n = 976) |
-| half life | 1,362 | 480 | 0.904 | 0.030 | 1.30 [1.13, 1.50] | 1.28 [1.11, 1.50] (n = 931) |
+| first book | 2,160 | 131 | 0.722 | 0.040 | 0.86 [0.73, 1.04] | 0.90 [0.74, 1.13] (n = 1,569) |
+| quarter life | 1,635 | 111 | 0.803 | 0.060 | 1.01 [0.88, 1.13] | 1.00 [0.86, 1.14] (n = 976) |
+| half life | 1,362 | 98 | 0.904 | 0.030 | 1.30 [1.12, 1.51] | 1.28 [1.12, 1.51] (n = 931) |
 
 ### Bets on longshots under 15% (by mid)
 
@@ -32,60 +32,60 @@ Back longshot buys the cheap side at its ask. Back favourite buys the other side
 
 | Snapshot | Bet | Price | Fee rate | Bets | Return [95% CI] |
 |---|---|---|---|---:|---|
-| first book | back longshot | mid | none | 506 | +15.3% [−46.0%, +117.8%] |
-| first book | back longshot | executable | none | 506 | −9.9% [−63.6%, +87.6%] |
-| first book | back longshot | executable | 0.01 | 506 | −10.8% [−63.9%, +85.8%] |
-| first book | back longshot | executable | 0.04 | 506 | −13.1% [−64.8%, +80.8%] |
-| first book | back longshot | executable | 0.05 | 506 | −13.9% [−65.1%, +79.1%] |
-| first book | back longshot | executable | kalshi_0.07 | 506 | −15.4% [−65.7%, +75.9%] |
-| first book | back favourite | mid | none | 506 | +0.4% [−3.4%, +3.7%] |
-| first book | back favourite | executable | none | 506 | −3.3% [−7.1%, −0.2%] |
-| first book | back favourite | executable | 0.01 | 506 | −3.4% [−7.2%, −0.2%] |
-| first book | back favourite | executable | 0.04 | 506 | −3.5% [−7.3%, −0.4%] |
-| first book | back favourite | executable | 0.05 | 506 | −3.5% [−7.3%, −0.4%] |
-| first book | back favourite | executable | kalshi_0.07 | 506 | −3.6% [−7.4%, −0.5%] |
-| first book | back favourite longshot (longshots 2c and up) | mid | none | 443 | +0.7% [−2.9%, +4.4%] |
-| first book | back favourite longshot (longshots 2c and up) | executable | none | 443 | −3.4% [−7.0%, +0.2%] |
-| first book | back favourite longshot (longshots 2c and up) | executable | 0.01 | 443 | −3.5% [−7.1%, +0.1%] |
-| first book | back favourite longshot (longshots 2c and up) | executable | 0.04 | 443 | −3.6% [−7.2%, −0.0%] |
-| first book | back favourite longshot (longshots 2c and up) | executable | 0.05 | 443 | −3.6% [−7.3%, −0.1%] |
-| first book | back favourite longshot (longshots 2c and up) | executable | kalshi_0.07 | 443 | −3.7% [−7.3%, −0.2%] |
-| quarter life | back longshot | mid | none | 479 | −41.7% [−65.7%, −9.5%] |
-| quarter life | back longshot | executable | none | 479 | −54.3% [−73.7%, −28.6%] |
-| quarter life | back longshot | executable | 0.01 | 479 | −54.7% [−73.9%, −29.2%] |
-| quarter life | back longshot | executable | 0.04 | 479 | −55.8% [−74.5%, −31.0%] |
-| quarter life | back longshot | executable | 0.05 | 479 | −56.2% [−74.7%, −31.6%] |
-| quarter life | back longshot | executable | kalshi_0.07 | 479 | −56.9% [−75.2%, −32.8%] |
-| quarter life | back favourite | mid | none | 479 | +1.6% [−1.2%, +3.7%] |
-| quarter life | back favourite | executable | none | 479 | −1.7% [−4.3%, +0.3%] |
-| quarter life | back favourite | executable | 0.01 | 479 | −1.8% [−4.4%, +0.3%] |
-| quarter life | back favourite | executable | 0.04 | 479 | −1.9% [−4.5%, +0.2%] |
-| quarter life | back favourite | executable | 0.05 | 479 | −1.9% [−4.5%, +0.1%] |
-| quarter life | back favourite | executable | kalshi_0.07 | 479 | −2.0% [−4.6%, +0.1%] |
-| quarter life | back favourite longshot (longshots 2c and up) | mid | none | 363 | +1.9% [−1.8%, +4.9%] |
-| quarter life | back favourite longshot (longshots 2c and up) | executable | none | 363 | −2.3% [−5.6%, +0.3%] |
-| quarter life | back favourite longshot (longshots 2c and up) | executable | 0.01 | 363 | −2.4% [−5.7%, +0.3%] |
-| quarter life | back favourite longshot (longshots 2c and up) | executable | 0.04 | 363 | −2.5% [−5.8%, +0.1%] |
-| quarter life | back favourite longshot (longshots 2c and up) | executable | 0.05 | 363 | −2.6% [−5.8%, +0.1%] |
-| quarter life | back favourite longshot (longshots 2c and up) | executable | kalshi_0.07 | 363 | −2.7% [−5.9%, −0.0%] |
-| half life | back longshot | mid | none | 602 | −54.9% [−79.3%, −16.5%] |
-| half life | back longshot | executable | none | 602 | −63.3% [−82.7%, −32.8%] |
-| half life | back longshot | executable | 0.01 | 602 | −63.6% [−82.9%, −33.4%] |
-| half life | back longshot | executable | 0.04 | 602 | −64.6% [−83.3%, −35.3%] |
-| half life | back longshot | executable | 0.05 | 602 | −64.9% [−83.5%, −35.8%] |
-| half life | back longshot | executable | kalshi_0.07 | 602 | −65.5% [−83.8%, −37.0%] |
-| half life | back favourite | mid | none | 602 | +2.7% [+1.0%, +4.3%] |
-| half life | back favourite | executable | none | 602 | +0.2% [−1.4%, +1.7%] |
-| half life | back favourite | executable | 0.01 | 602 | +0.1% [−1.5%, +1.6%] |
-| half life | back favourite | executable | 0.04 | 602 | +0.0% [−1.6%, +1.5%] |
-| half life | back favourite | executable | 0.05 | 602 | +0.0% [−1.6%, +1.5%] |
-| half life | back favourite | executable | kalshi_0.07 | 602 | −0.1% [−1.7%, +1.4%] |
-| half life | back favourite longshot (longshots 2c and up) | mid | none | 412 | +3.9% [+1.0%, +6.2%] |
-| half life | back favourite longshot (longshots 2c and up) | executable | none | 412 | +0.4% [−2.2%, +2.5%] |
-| half life | back favourite longshot (longshots 2c and up) | executable | 0.01 | 412 | +0.3% [−2.2%, +2.5%] |
-| half life | back favourite longshot (longshots 2c and up) | executable | 0.04 | 412 | +0.2% [−2.4%, +2.4%] |
-| half life | back favourite longshot (longshots 2c and up) | executable | 0.05 | 412 | +0.1% [−2.4%, +2.3%] |
-| half life | back favourite longshot (longshots 2c and up) | executable | kalshi_0.07 | 412 | +0.0% [−2.5%, +2.2%] |
+| first book | back longshot | mid | none | 506 | +15.3% [−49.6%, +90.9%] |
+| first book | back longshot | executable | none | 506 | −9.9% [−65.2%, +57.4%] |
+| first book | back longshot | executable | 0.01 | 506 | −10.8% [−65.5%, +55.9%] |
+| first book | back longshot | executable | 0.04 | 506 | −13.1% [−66.4%, +51.7%] |
+| first book | back longshot | executable | 0.05 | 506 | −13.9% [−66.6%, +50.3%] |
+| first book | back longshot | executable | kalshi_0.07 | 506 | −15.4% [−67.2%, +47.7%] |
+| first book | back favourite | mid | none | 506 | +0.4% [−3.1%, +3.7%] |
+| first book | back favourite | executable | none | 506 | −3.3% [−6.7%, −0.1%] |
+| first book | back favourite | executable | 0.01 | 506 | −3.4% [−6.8%, −0.2%] |
+| first book | back favourite | executable | 0.04 | 506 | −3.5% [−6.9%, −0.3%] |
+| first book | back favourite | executable | 0.05 | 506 | −3.5% [−6.9%, −0.3%] |
+| first book | back favourite | executable | kalshi_0.07 | 506 | −3.6% [−7.0%, −0.4%] |
+| first book | back favourite longshot (longshots 2c and up) | mid | none | 443 | +0.7% [−2.8%, +4.3%] |
+| first book | back favourite longshot (longshots 2c and up) | executable | none | 443 | −3.4% [−6.8%, +0.1%] |
+| first book | back favourite longshot (longshots 2c and up) | executable | 0.01 | 443 | −3.5% [−6.8%, +0.0%] |
+| first book | back favourite longshot (longshots 2c and up) | executable | 0.04 | 443 | −3.6% [−6.9%, −0.1%] |
+| first book | back favourite longshot (longshots 2c and up) | executable | 0.05 | 443 | −3.6% [−7.0%, −0.2%] |
+| first book | back favourite longshot (longshots 2c and up) | executable | kalshi_0.07 | 443 | −3.7% [−7.0%, −0.3%] |
+| quarter life | back longshot | mid | none | 479 | −41.7% [−65.3%, −3.5%] |
+| quarter life | back longshot | executable | none | 479 | −54.3% [−73.2%, −21.8%] |
+| quarter life | back longshot | executable | 0.01 | 479 | −54.7% [−73.5%, −22.5%] |
+| quarter life | back longshot | executable | 0.04 | 479 | −55.8% [−74.1%, −24.5%] |
+| quarter life | back longshot | executable | 0.05 | 479 | −56.2% [−74.4%, −25.1%] |
+| quarter life | back longshot | executable | kalshi_0.07 | 479 | −56.9% [−74.8%, −26.4%] |
+| quarter life | back favourite | mid | none | 479 | +1.6% [−1.7%, +3.6%] |
+| quarter life | back favourite | executable | none | 479 | −1.7% [−4.8%, +0.3%] |
+| quarter life | back favourite | executable | 0.01 | 479 | −1.8% [−4.8%, +0.3%] |
+| quarter life | back favourite | executable | 0.04 | 479 | −1.9% [−4.9%, +0.2%] |
+| quarter life | back favourite | executable | 0.05 | 479 | −1.9% [−5.0%, +0.1%] |
+| quarter life | back favourite | executable | kalshi_0.07 | 479 | −2.0% [−5.1%, +0.1%] |
+| quarter life | back favourite longshot (longshots 2c and up) | mid | none | 363 | +1.9% [−2.4%, +4.6%] |
+| quarter life | back favourite longshot (longshots 2c and up) | executable | none | 363 | −2.3% [−6.2%, +0.2%] |
+| quarter life | back favourite longshot (longshots 2c and up) | executable | 0.01 | 363 | −2.4% [−6.3%, +0.1%] |
+| quarter life | back favourite longshot (longshots 2c and up) | executable | 0.04 | 363 | −2.5% [−6.4%, −0.0%] |
+| quarter life | back favourite longshot (longshots 2c and up) | executable | 0.05 | 363 | −2.6% [−6.5%, −0.1%] |
+| quarter life | back favourite longshot (longshots 2c and up) | executable | kalshi_0.07 | 363 | −2.7% [−6.6%, −0.2%] |
+| half life | back longshot | mid | none | 602 | −54.9% [−80.5%, −12.7%] |
+| half life | back longshot | executable | none | 602 | −63.3% [−83.5%, −29.3%] |
+| half life | back longshot | executable | 0.01 | 602 | −63.6% [−83.6%, −29.9%] |
+| half life | back longshot | executable | 0.04 | 602 | −64.6% [−84.1%, −31.9%] |
+| half life | back longshot | executable | 0.05 | 602 | −64.9% [−84.2%, −32.5%] |
+| half life | back longshot | executable | kalshi_0.07 | 602 | −65.5% [−84.5%, −33.7%] |
+| half life | back favourite | mid | none | 602 | +2.7% [+0.7%, +4.1%] |
+| half life | back favourite | executable | none | 602 | +0.2% [−1.6%, +1.5%] |
+| half life | back favourite | executable | 0.01 | 602 | +0.1% [−1.7%, +1.4%] |
+| half life | back favourite | executable | 0.04 | 602 | +0.0% [−1.8%, +1.3%] |
+| half life | back favourite | executable | 0.05 | 602 | +0.0% [−1.8%, +1.3%] |
+| half life | back favourite | executable | kalshi_0.07 | 602 | −0.1% [−1.9%, +1.2%] |
+| half life | back favourite longshot (longshots 2c and up) | mid | none | 412 | +3.9% [+1.1%, +5.9%] |
+| half life | back favourite longshot (longshots 2c and up) | executable | none | 412 | +0.4% [−1.9%, +2.2%] |
+| half life | back favourite longshot (longshots 2c and up) | executable | 0.01 | 412 | +0.3% [−2.0%, +2.1%] |
+| half life | back favourite longshot (longshots 2c and up) | executable | 0.04 | 412 | +0.2% [−2.1%, +2.0%] |
+| half life | back favourite longshot (longshots 2c and up) | executable | 0.05 | 412 | +0.1% [−2.2%, +1.9%] |
+| half life | back favourite longshot (longshots 2c and up) | executable | kalshi_0.07 | 412 | +0.0% [−2.3%, +1.8%] |
 
 ### Where the outcome falls against the book (half life)
 
@@ -93,12 +93,12 @@ If the longshot wins less often than its bid, selling it at the bid (backing the
 
 | Longshot mid | Markets | Events | Bid | Mid | Ask | Longshot won |
 |---|---:|---:|---:|---:|---:|---:|
-| 0.00 to 0.05 | 284 | 117 | 0.008 | 0.016 | 0.024 | 0.011 |
-| 0.05 to 0.10 | 189 | 110 | 0.041 | 0.072 | 0.104 | 0.042 |
-| 0.10 to 0.15 | 129 | 83 | 0.077 | 0.122 | 0.168 | 0.062 |
-| 0.15 to 0.25 | 182 | 120 | 0.154 | 0.196 | 0.239 | 0.137 |
-| 0.25 to 0.35 | 158 | 98 | 0.232 | 0.299 | 0.365 | 0.215 |
-| 0.35 to 0.50 | 321 | 150 | 0.322 | 0.434 | 0.546 | 0.374 |
+| 0.00 to 0.05 | 284 | 51 | 0.008 | 0.016 | 0.024 | 0.011 |
+| 0.05 to 0.10 | 189 | 54 | 0.041 | 0.072 | 0.104 | 0.042 |
+| 0.10 to 0.15 | 129 | 48 | 0.077 | 0.122 | 0.168 | 0.062 |
+| 0.15 to 0.25 | 182 | 61 | 0.154 | 0.196 | 0.239 | 0.137 |
+| 0.25 to 0.35 | 158 | 66 | 0.232 | 0.299 | 0.365 | 0.215 |
+| 0.35 to 0.50 | 321 | 86 | 0.322 | 0.434 | 0.546 | 0.374 |
 
 | Sample | Markets | Median spread |
 |---|---:|---:|

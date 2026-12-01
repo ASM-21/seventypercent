@@ -83,10 +83,10 @@ Thin minus deep: excess Brier −0.002 [−0.028, +0.023], b +0.03 [−0.43, +0.
 
 | Depth | n | Brier | Excess Brier [95% CI] | b [95% CI] | Bias [95% CI] |
 |---|---:|---:|---|---|---|
-| thin | 454 | 0.142 | −0.022 [−0.035, −0.006] | 1.32 [1.03, 1.78] | −0.081 [−0.127, −0.022] |
-| middle | 454 | 0.096 | −0.018 [−0.029, −0.004] | 1.30 [1.05, 1.65] | −0.023 [−0.053, +0.012] |
-| deep | 454 | 0.134 | −0.018 [−0.031, −0.002] | 1.26 [1.03, 1.53] | −0.022 [−0.058, +0.015] |
+| thin | 454 | 0.142 | −0.022 [−0.034, −0.008] | 1.32 [1.03, 1.81] | −0.081 [−0.124, −0.026] |
+| middle | 454 | 0.096 | −0.018 [−0.028, −0.007] | 1.30 [1.08, 1.66] | −0.023 [−0.060, +0.015] |
+| deep | 454 | 0.134 | −0.018 [−0.032, +0.001] | 1.26 [0.99, 1.58] | −0.022 [−0.056, +0.024] |
 
-Thin minus deep: excess Brier −0.004 [−0.024, +0.016], b +0.07 [−0.33, +0.54].
+Thin minus deep: excess Brier −0.004 [−0.021, +0.013], b +0.07 [−0.30, +0.52].
 
 Scope: Kalshi's crypto windows are one product over three days, labelled from the settlement index rather than Kalshi's own settlement record. Depth is measured at the snapshot, not averaged over the window.

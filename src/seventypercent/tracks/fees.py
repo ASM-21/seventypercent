@@ -26,8 +26,8 @@ ask, for 2,278 markets in 7 events (June to September 2026). Each market is
 oriented so its cheaper side is the "longshot" and scored at a fixed point in
 its recorded life. Buying the longshot costs its ask; backing the favourite
 (fading the longshot) costs one minus the longshot's bid. Intervals resample
-whole events (a game, a fight, one Bitcoin window), since markets on the same
-game share one outcome path.
+whole events (a game with all its side markets, a fight, or an hour of Bitcoin
+markets), since markets on the same game or hour share one outcome path.
 
 What this cannot see: queue position and fills for resting (maker) orders,
 which pay no fee and no spread but trade mostly against better-informed flow;

@@ -120,11 +120,11 @@ On track 2's Polymarket markets priced under 15%, buying NO at the first observe
 The spread is what matters. The bet breaks even once every price paid is 1.7 cents worse than the quote, and
 ForecastBench records no order book, so this part measures the edge, not whether anyone could take it.
 
-Marketlens's Polymarket books do record bid and ask: 2,278 markets in 571 events, June to September 2026, mostly
-sports and crypto that resolve within hours. Halfway through each market's recorded life the slope is
-1.30 [1.13, 1.50], and backing the favourite against every longshot under 15% returned +2.7% [+1.0%, +4.3%] at the
-midpoint. At the price a trader pays, it returned +0.2% [−1.4%, +1.7%] before fees, and −3.3% [−7.1%, −0.2%] at
-each market's first two-sided book, where the slope is 0.86 [0.73, 1.02]. At half life, buying the longshots
+Marketlens's Polymarket books do record bid and ask: 2,278 markets in 143 events (a game, a fight, or an
+hour of Bitcoin), June to September 2026, mostly sports and crypto that resolve within hours. Halfway through each market's recorded life the slope is
+1.30 [1.12, 1.51], and backing the favourite against every longshot under 15% returned +2.7% [+0.7%, +4.1%] at the
+midpoint. At the price a trader pays, it returned +0.2% [−1.6%, +1.5%] before fees, and −3.3% [−6.7%, −0.1%] at
+each market's first two-sided book, where the slope is 0.86 [0.73, 1.04]. At half life, buying the longshots
 at the ask lost 63% per dollar. The pattern is real at the midpoint and about as wide as the spread: it is a cost
 of buying longshots, not an edge for a taker who sells them. That agrees with Bürgi, Deng and Whelan (2025) on
 Kalshi, where makers, who earn the spread, do better than takers.

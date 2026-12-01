@@ -20,7 +20,7 @@ the prose drifts from the numbers.
   national swing explains the party split, not that.
 - The longshot pattern does not pay a taker. Fading Polymarket longshots earned +1.3% per dollar at quoted
   prices, gone once prices are 1.7 cents worse; on real order books, backing favourites at the ask returned
-  +0.2% [−1.4%, +1.7%] before fees.
+  +0.2% [−1.6%, +1.5%] before fees.
 - Thin Kalshi books are no less accurate than deep ones on the same 15-minute crypto question (0 of 7
   comparisons exclude zero); the sample rules out only gaps larger than about 0.03 in Brier score.
 - Lifetime average prices manufacture an apparent longshot bias on their own, so slopes computed on them are

@@ -22,6 +22,20 @@ from ..registry import SOURCES, require
 FOLDERS = tuple(sorted({p.split("/")[0] for p in SOURCES["marketlens"].files}))
 
 
+def cluster_key(m: pd.DataFrame) -> pd.Series:
+    """One real-world outcome path per cluster.
+
+    A game's markets are listed under several event names ("Spain vs. Argentina",
+    "... - More Markets", "... - Exact Score"), so the suffix after " - " is dropped.
+    Bitcoin's 5-minute, 15-minute and hourly markets inside one hour all follow
+    the same price path, so they share the hour in which they close.
+    """
+    game = m["event"].astype(str).str.split(" - ").str[0]
+    hour = pd.to_datetime(m["close_time"], utc=True).dt.ceil("h").dt.strftime("%Y-%m-%dT%H")
+    key = np.where(m["folder"].str.startswith("bitcoin"), hour, game)
+    return m["folder"] + ":" + pd.Series(key, index=m.index)
+
+
 @lru_cache(maxsize=1)
 def markets() -> pd.DataFrame:
     parts = []
@@ -34,8 +48,7 @@ def markets() -> pd.DataFrame:
         m[c] = pd.to_datetime(m[c], utc=True)
     m["first_outcome"] = m["outcomes"].str.split("|").str[0]
     m["y"] = (m["winning_outcome"] == m["first_outcome"]).astype(int)
-    # Cluster unit: one real-world event (a game, a fight, one Bitcoin window).
-    m["cluster"] = m["folder"] + ":" + m["event"].astype(str)
+    m["cluster"] = cluster_key(m)
     return m
 
 
