@@ -5,7 +5,7 @@ import pandas as pd
 import pytest
 
 from seventypercent import results
-from seventypercent.tracks import audit, correlated, experts, falsification, fees, liquidity, makers
+from seventypercent.tracks import audit, correlated, experts, falsification, fees, liquidity, makers, worldcup
 
 from .conftest import needs_data
 
@@ -74,6 +74,13 @@ def test_a_shared_shock_widens_the_spread_but_keeps_the_mean():
     ("liquidity.comparisons_excluding_zero", 0, 0),
     ("liquidity.kalshi_label_agrees_with_final_mid", 0.99, 1),
     ("makers.trades", 1_120_031, 1_120_031),
+    ("worldcup.knockout_level_scores", 0, 0),
+    ("worldcup.group_matches", 72, 72),
+    ("worldcup.common_matches", 48, 48),
+    ("worldcup.group_draw_gap_ci_low", -1, 0),
+    ("worldcup.group_draw_gap_ci_high", 0, 1),
+    ("worldcup.common_polymarket_minus_kalshi_brier_ci_low", -1, 0),
+    ("worldcup.common_consensus_minus_best_brier_ci_low", -1, 0),
     ("makers.share_at_touch", 0.8, 1),
     ("makers.all_maker_per_contract_ci_high", -1, 0),
     ("makers.longshot_maker_per_trade_ci_low", 0, 1),
@@ -87,7 +94,7 @@ def test_committed_headlines(key, lo, hi):
 def test_synthetic_results_are_labelled():
     assert results.provenance("twap_simulation") == "synthetic"
     for t in ("calibration", "longshot", "horizon", "venues", "experts", "correlated", "audit", "falsification",
-              "fees", "liquidity", "makers"):
+              "fees", "liquidity", "makers", "worldcup"):
         assert results.provenance(t) == "observed"
 
 
@@ -106,6 +113,9 @@ def test_sources_load_with_expected_sizes():
 
     assert int(kalshi_crypto.outcomes()["usable"].sum()) == 1073
     assert len(marketlens.trades()) == 1_120_031
+    from seventypercent.sources import pmwatcher
+
+    assert len(pmwatcher.games()) == 104
 
 
 def test_fee_per_dollar_is_rate_times_one_minus_price():
@@ -182,3 +192,20 @@ def test_maker_earnings_split_into_spread_and_outcome():
     assert v["x_spread_per_contract"] + v["x_outcome_per_contract"] == pytest.approx(v["x_maker_per_contract"])
     assert v["x_taker_return"] == pytest.approx(-(0.45 + 3 * -0.4) / (0.45 + 3 * 0.6))
     assert v["x_maker_per_trade"] == pytest.approx((0.45 - 0.4) / 2)
+
+
+def test_three_outcome_brier_and_log_loss():
+    d = pd.DataFrame({"H": [1.0, 1 / 3], "D": [0.0, 1 / 3], "A": [0.0, 1 / 3], "y": ["H", "D"]})
+    assert worldcup.brier(d).tolist() == pytest.approx([0.0, 2 / 3])
+    assert worldcup.logloss(d).tolist() == pytest.approx([0.0, np.log(3)])
+
+
+@needs_data
+def test_closing_prices_are_normalised_and_knockouts_are_never_level():
+    from seventypercent.sources import pmwatcher as pw
+
+    c = pw.closing()
+    assert np.allclose(c[["H", "D", "A"]].sum(axis=1), 1)
+    g = pw.games()
+    assert not g.loc[g["stage"] == "knockout", "level"].any()
+    assert (g.loc[g["stage"] == "group", "y"] == "D").sum() == 20

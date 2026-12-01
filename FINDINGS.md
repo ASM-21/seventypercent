@@ -1,6 +1,6 @@
 # Findings
 
-Eleven folk claims about prediction markets, tested against public resolved-market data. Each finding states its
+Thirteen folk claims about prediction markets, tested against public resolved-market data. Each finding states its
 scope and what would overturn it. Every number here is recomputed from `results/` by `seventypercent claims`,
 which fails the build if the prose and the results disagree. What the literature already knew is in
 [LITERATURE.md](LITERATURE.md); most of what follows is a replication on newer data, not a discovery.
@@ -8,7 +8,8 @@ which fails the build if the prose and the results disagree. What the literature
 Data: ForecastBench's market questions (Polymarket, Manifold, Metaculus, INFER; 2,279 resolved markets, prices
 dated July 2024 to November 2026), Anthral's Kalshi and Metaculus lifetime averages, 147 questions listed on
 both Polymarket and Manifold, Kalshi's election-day prices on the 2026 midterms, Marketlens's Polymarket
-order books with real bids and asks, and a public collection of Kalshi's 15-minute crypto order books. Sources, licences and pins
+order books with real bids and asks, a public collection of Kalshi's 15-minute crypto order books, and pm-watcher's closing prices for the
+2026 World Cup on four venues. Sources, licences and pins
 are in [NOTICE](NOTICE) and `src/seventypercent/registry.py`.
 
 ## 1. "When Polymarket says 70%, it happens 70% of the time." Mostly holds, and it is fragile.
@@ -185,6 +186,45 @@ to September 2026; a few events carry most of the dollars.
 
 Falsified if: on a larger set of fills, the maker's per-contract result on all fills, weighted by size, gives an
 interval above zero; or its result on longshot fills, counted per fill, gives one at or below zero.
+
+## 11. "Draws were overpriced at the 2026 World Cup." No. Knockouts were scored as if they could not be drawn.
+
+pm-watcher's public archive of the tournament reports draws priced at about 28% and happening 19.2% of the
+time. That rate counts all 104 matches, but the archive records knockout results after extra time and
+penalties: 0 of 32 knockout scores are level, so a knockout result can never be draws, while every venue
+priced the 90-minute result. On the 72 group matches, where the price and the result describe the same thing,
+20 ended level, 27.8%, against a consensus price of 27.9%: realised minus priced is
+−0.001 [−0.102, +0.107]. Draws were priced about right. One venue did overprice them: Predict.fun put the draw
+at 36% on average, and realised minus priced on its matches is −0.146 [−0.249, −0.038].
+
+The question of draw pricing in football betting is old; Pope and Peel (1989) tested it on fixed-odds markets.
+This finding is about a scoring error, not a new pattern.
+
+Scope: one tournament's group stage, closing prices only, 72 matches.
+
+Falsified if: the knockout results turn out to be 90-minute results, or on a larger set of group-stage
+matches the realised draw rate sits below the priced rate by an interval that excludes zero.
+
+## 12. "The biggest venue is the most accurate," and "averaging venues beats any one." Neither, on one World Cup.
+
+The archive also ranks the venues by Brier score on whichever matches each listed. Paired on the 48 group
+matches that Polymarket, Kalshi, 42 and Predict.fun all priced, Kalshi scored 0.394, Polymarket 0.443, and
+the four-venue average 0.430 (lower is better; one third each scores 0.667). Polymarket minus Kalshi is
++0.049 [−0.016, +0.111], not distinguishable from zero, and on all 64 group matches both priced, Kalshi minus
+Polymarket is −0.038 [−0.084, +0.013]. Kalshi did beat 42, −0.077 [−0.128, −0.023], and Predict.fun,
+−0.079 [−0.152, −0.007]: 2 of 6 pairs exclude zero, from six comparisons on 48 matches, so the weaker of the
+two could be chance. The average of the venues beat the worst venue but not the best: consensus minus Kalshi is
++0.036 [−0.004, +0.072].
+
+This adds to finding 4, which found real and play money level on the same questions: here, on the same
+matches, the venues differ by less than the sample can resolve, apart from the two smallest.
+
+Scope: one tournament's group stage. Venues report different kinds of price (Kalshi's last trade, Polymarket's
+displayed price, 42's share of market capitalisation, Predict.fun's displayed chance), each normalised to sum
+to 1.
+
+Falsified if: over several tournaments, Polymarket's paired Brier score beats Kalshi's by an interval that
+excludes zero, or the venue average beats the best single venue.
 
 ## What this does not show
 

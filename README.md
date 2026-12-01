@@ -1,6 +1,6 @@
 # seventypercent
 
-When a prediction market says 70%, does it happen 70% of the time? This repository tests eleven folk claims about
+When a prediction market says 70%, does it happen 70% of the time? This repository tests thirteen folk claims about
 prediction markets against public resolved-market data, tries to break each answer, and fails its own build if
 the prose drifts from the numbers.
 
@@ -24,6 +24,10 @@ the prose drifts from the numbers.
 - Resting orders collected a little of the longshot premium: +2.0 cents [0.0, +3.3] per fill where the taker
   bought a longshot. Across all 1,120,031 Polymarket fills, weighted by size, the resting side lost
   −2.4 cents [−6.0, −1.2] per contract, mostly to takers in sports.
+- A public World Cup archive's "draws were overpriced" (priced 28%, happened 19.2%) comes from scoring
+  knockouts recorded after penalties. On the group stage draws happened 27.8% of the time, priced at 27.9%.
+- On the same group matches Kalshi scored 0.394 in Brier score, best of four venues, but not distinguishably
+  better than Polymarket, and the average of the venues did not beat it.
 - Thin Kalshi books are no less accurate than deep ones on the same 15-minute crypto question (0 of 7
   comparisons exclude zero); the sample rules out only gaps larger than about 0.03 in Brier score.
 - Lifetime average prices manufacture an apparent longshot bias on their own, so slopes computed on them are
@@ -46,7 +50,7 @@ Full argument, scope and falsification criteria: [FINDINGS.md](FINDINGS.md). Pri
 
 ```
 pip install -e ".[dev]"
-seventypercent all      # fetch, all eleven tracks, then the prose guard
+seventypercent all      # fetch, all twelve tracks, then the prose guard
 pytest
 ```
 
@@ -68,6 +72,7 @@ time and never committed, because their data carries no licence of its own. Ever
 | 9 | Does the longshot pattern survive fees and spreads | [track9_fees](reports/track9_fees.md) |
 | 10 | Are thin markets less accurate | [track10_liquidity](reports/track10_liquidity.md) |
 | 11 | Who earns the longshot premium, makers or takers | [track11_makers](reports/track11_makers.md) |
+| 12 | One World Cup on four venues: draws and accuracy | [track12_worldcup](reports/track12_worldcup.md) |
 
 ## Not trading advice
 

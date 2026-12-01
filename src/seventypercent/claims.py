@@ -26,6 +26,7 @@ SCANNED = (
     "README.md", "FINDINGS.md", "LITERATURE.md", "BLOCKERS.md", "CONTRIBUTING.md", "ROADMAP.md", "TRACKS.md",
     "reports/track2_longshot.md", "reports/track8_falsification.md", "reports/track9_fees.md", "reports/track10_liquidity.md",
     "reports/track11_makers.md",
+    "reports/track12_worldcup.md",
 )
 MINUS = "−"
 
@@ -225,6 +226,36 @@ FIGURES: tuple[Figure, ...] = (
             "makers.folder_bitcoin-5m-15m-hourly-2026-06-15_maker_per_contract_ci_high"), cents_ci, F, "Bitcoin maker per contract"),
     Figure(("makers.folder_bitcoin-5m-15m-hourly-2026-06-15_maker_per_trade", "makers.folder_bitcoin-5m-15m-hourly-2026-06-15_maker_per_trade_ci_low",
             "makers.folder_bitcoin-5m-15m-hourly-2026-06-15_maker_per_trade_ci_high"), cents_ci, F, "Bitcoin maker per trade"),
+    # Findings 11 and 12
+    Figure(("worldcup.archive_draw_rate",), pct(1), RF, "archive draw rate"),
+    Figure(("worldcup.knockout_level_scores", "worldcup.knockout_matches"), ratio, F, "level knockout scores"),
+    Figure(("worldcup.group_draw_rate",), pct(1), RF, "group draw rate"),
+    Figure(("worldcup.group_draw_implied",), pct(1), RF, "group draw priced"),
+    Figure(("worldcup.group_draw_gap", "worldcup.group_draw_gap_ci_low", "worldcup.group_draw_gap_ci_high"),
+           lambda v, lo, hi: f"{signed(3)(v)} {interval(signed(3))(lo, hi)}", F, "group draw gap"),
+    Figure(("worldcup.predict_draw_implied",), pct(0), F, "Predict.fun draw price"),
+    Figure(("worldcup.predict_draw_gap", "worldcup.predict_draw_gap_ci_low", "worldcup.predict_draw_gap_ci_high"),
+           lambda v, lo, hi: f"{signed(3)(v)} {interval(signed(3))(lo, hi)}", F, "Predict.fun draw gap"),
+    Figure(("worldcup.common_kalshi_brier",), fixed(3), RF, "Kalshi Brier, common matches"),
+    Figure(("worldcup.common_polymarket_brier",), fixed(3), F, "Polymarket Brier, common matches"),
+    Figure(("worldcup.common_consensus_brier",), fixed(3), F, "consensus Brier, common matches"),
+    Figure(("worldcup.common_polymarket_minus_kalshi_brier", "worldcup.common_polymarket_minus_kalshi_brier_ci_low",
+            "worldcup.common_polymarket_minus_kalshi_brier_ci_high"),
+           lambda v, lo, hi: f"{signed(3)(v)} {interval(signed(3))(lo, hi)}", F, "Polymarket minus Kalshi"),
+    Figure(("worldcup.common_kalshi_minus_predict_brier", "worldcup.common_kalshi_minus_predict_brier_ci_low",
+            "worldcup.common_kalshi_minus_predict_brier_ci_high"),
+           lambda v, lo, hi: f"{signed(3)(v)} {interval(signed(3))(lo, hi)}", F, "Kalshi minus Predict.fun"),
+    Figure(("worldcup.common_kalshi_minus_42_brier", "worldcup.common_kalshi_minus_42_brier_ci_low",
+            "worldcup.common_kalshi_minus_42_brier_ci_high"),
+           lambda v, lo, hi: f"{signed(3)(v)} {interval(signed(3))(lo, hi)}", F, "Kalshi minus 42"),
+    Figure(("worldcup.common_pairs_excluding_zero", "worldcup.common_pairs"), ratio, F, "venue pairs"),
+    Figure(("worldcup.common_consensus_minus_best_brier", "worldcup.common_consensus_minus_best_brier_ci_low",
+            "worldcup.common_consensus_minus_best_brier_ci_high"),
+           lambda v, lo, hi: f"{signed(3)(v)} {interval(signed(3))(lo, hi)}", F, "consensus minus best"),
+    Figure(("worldcup.kalshi_minus_polymarket_brier", "worldcup.kalshi_minus_polymarket_brier_ci_low",
+            "worldcup.kalshi_minus_polymarket_brier_ci_high"),
+           lambda v, lo, hi: f"{signed(3)(v)} {interval(signed(3))(lo, hi)}", F, "Kalshi minus Polymarket, 64"),
+    Figure(("worldcup.kalshi_polymarket_matches",), lambda v: f"{int(v)} group matches", F, "Kalshi-Polymarket n"),
 )
 
 
@@ -248,6 +279,9 @@ REQUIRED_CAVEATS: tuple[Caveat, ...] = (
     Caveat("FINDINGS.md", "can only rule out a gap larger than", "finding 9 is a null with limited power"),
     Caveat("FINDINGS.md", "the resting side of one fill, not a firm", "finding 10 cannot see who the maker was"),
     Caveat("FINDINGS.md", "flips sign with the weighting", "finding 10's Bitcoin result depends on weights"),
+    Caveat("FINDINGS.md", "can never be draws", "finding 11 rests on the knockout labels"),
+    Caveat("FINDINGS.md", "Scope: one tournament's group stage", "findings 11 and 12 are one tournament"),
+    Caveat("FINDINGS.md", "six comparisons", "finding 12 runs several pairwise tests"),
     Caveat("README.md", "fragile", "the Polymarket calibration result fails some attacks"),
     Caveat("README.md", "Not trading advice", "research only"),
     Caveat("README.md", "Page and Clemen (2013)", "the horizon result is a replication"),
@@ -272,6 +306,8 @@ OVERCLAIMS: tuple[Overclaim, ...] = (
     Overclaim(r"\bliquidity (does not|doesn't) matter\b", "finding 9 cannot rule out gaps under about 0.03"),
     Overclaim(r"\bmakers? (always )?(profit|win|earn the (longshot )?premium)\b",
               "finding 10: the resting side lost overall and its longshot gain depends on weighting"),
+    Overclaim(r"\b(Kalshi|Polymarket) (is|was) (the )?most accurate\b",
+              "finding 12: one tournament, and Kalshi and Polymarket are not distinguishable"),
     Overclaim(r"\bTODO\b|\bFIXME\b|YOUR-USERNAME|lorem ipsum", "placeholder", blockquote_ok=False),
 )
 

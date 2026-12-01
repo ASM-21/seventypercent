@@ -130,6 +130,17 @@ SOURCES: dict[str, Source] = {
         citation="Prieslei (2026). Kalshi 15-minute crypto markets, order book dataset.",
         note="Kalshi BTC, ETH, SOL and XRP 15-minute markets, order book every 5 seconds, Oct 21 to 23, 2026 (UTC).",
     ),
+    "pmwatcher": Source(
+        key="pmwatcher",
+        repo="yixuuuan/pm-watcher",
+        commit="16a9161f7cad670de7270f2c429a3b9e16a19ded",
+        licence="MIT for the code; the prices come from each venue's public endpoints under that venue's terms",
+        redistributable=False,
+        files={"site/data/archive.json": "c04b6025a625ff7b7ae855672c785e1bd20504e48e7b634e584056ec061a730f"},
+        citation="Yixuan (2026). pm-watcher: World Cup cross-platform pricing monitor, archive release 1.0.0.",
+        note="The 2026 World Cup's 104 matches priced on Polymarket, Kalshi, 42, Predict.fun (and Manifold for "
+        "the title), polled every 30 seconds, with each venue's closing 1X2 price and the result.",
+    ),
     "marketlens_books": Source(
         key="marketlens_books",
         repo="marketlenstrade/polymarket-historical-data",

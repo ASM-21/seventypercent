@@ -29,6 +29,12 @@ figure recomputed and attacked.
   better than takers. Read from the abstract only. Finding 8 is consistent on Polymarket order books, where a
   taker who backs favourites at the ask gets about nothing.
 
+## Draws and venues in football
+
+- Pope, P. F. and Peel, D. A. (1989). Information, prices and efficiency in a fixed-odds betting market.
+  Economica. An early test of how bookmakers price football results, draws included. Findings 11 and 12 are
+  on prediction-market venues rather than bookmakers, on one tournament. Read from the listing only.
+
 ## Where this repository differs
 
 - It tests calibration against the noise floor (a null ECE at the same sample size) rather than reading a
@@ -36,6 +42,8 @@ figure recomputed and attacked.
 - It compares real and play money on identical questions, which removes the question-mix problem (finding 4).
 - It shows that lifetime average prices inflate the slope mechanically, so slopes computed on them cannot test
   the favourite-longshot bias (finding 2, track 8).
+- It shows that a public World Cup archive's "draws were overpriced" result comes from scoring knockouts,
+  which the archive records after penalties, against 90-minute prices (finding 11).
 - It treats the midterms as correlated trials and separates the national swing from the heavy-favourite
   result (finding 6).
 - It finds that most of a published-style superforecaster edge in ForecastBench's July 2024 round comes from a
@@ -44,5 +52,5 @@ figure recomputed and attacked.
 
 ## Not yet checked
 
-Play-money calibration studies of Manifold (a LessWrong post on the question could not be fetched), and the full
-text of Bürgi, Deng and Whelan (2025).
+Play-money calibration studies of Manifold (a LessWrong post on the question could not be fetched), , the full
+text of Bürgi, Deng and Whelan (2025), and the full text of Pope and Peel (1989).

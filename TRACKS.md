@@ -16,3 +16,4 @@ own report, and its own command (`seventypercent <command>`).
 | 9 | `fees` | Does the longshot pattern survive fees and the spread? | Fee-rate sweep; Polymarket books; event bootstrap |
 | 10 | `liquidity` | Are thin markets less accurate on the same question? | Depth terciles; Kalshi 15-minute slot bootstrap |
 | 11 | `makers` | Who earns the longshot premium, the resting order or the taker? | Every Polymarket fill settled; spread and outcome split; event bootstrap |
+| 12 | `worldcup` | Were World Cup draws mispriced, and which venue was most accurate on the same matches? | Group stage only; paired match bootstrap |

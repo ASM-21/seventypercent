@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0
+
+- Track 12: the 2026 World Cup's closing prices on four venues (pm-watcher's archive, a seventh pinned source
+  fetched at run time). New finding 11: the archive's "draws were overpriced" comes from scoring knockouts
+  recorded after penalties; group-stage draws were priced right. New finding 12: Kalshi scored best on the
+  same matches but is not distinguishable from Polymarket, and the venue average did not beat the best venue.
+
 ## 0.3.0
 
 - Track 11: every recorded Polymarket fill (1.1 million) settled against its outcome and split into spread

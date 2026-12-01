@@ -12,6 +12,9 @@ Code is licensed under the Apache License 2.0. Data is not part of that licence 
 - Kalshi 15-minute crypto order books (prieslei/kalshi-crypto-orderbook-dataset): documentation under MIT; the
   data is derived from Kalshi's public endpoints and governed by Kalshi's terms. Downloaded at run time only and
   never redistributed here.
+- pm-watcher World Cup archive (yixuuuan/pm-watcher): code under MIT; the prices come from Polymarket, Kalshi,
+  42 and Predict.fun public endpoints under each venue's terms. Downloaded at run time only and never
+  redistributed here.
 - Manifold and Polymarket pairs (wrongshot/manifold-polymarket-pairs): no licence published. Downloaded at run
   time only and never redistributed here.
 
