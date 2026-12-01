@@ -5,7 +5,7 @@ import pandas as pd
 import pytest
 
 from seventypercent import results
-from seventypercent.tracks import audit, correlated, experts, falsification, fees, liquidity
+from seventypercent.tracks import audit, correlated, experts, falsification, fees, liquidity, makers
 
 from .conftest import needs_data
 
@@ -73,6 +73,12 @@ def test_a_shared_shock_widens_the_spread_but_keeps_the_mean():
     ("liquidity.kalshi_300s_n", 1073, 1073),
     ("liquidity.comparisons_excluding_zero", 0, 0),
     ("liquidity.kalshi_label_agrees_with_final_mid", 0.99, 1),
+    ("makers.trades", 1_120_031, 1_120_031),
+    ("makers.share_at_touch", 0.8, 1),
+    ("makers.all_maker_per_contract_ci_high", -1, 0),
+    ("makers.longshot_maker_per_trade_ci_low", 0, 1),
+    ("makers.folder_bitcoin-5m-15m-hourly-2026-06-15_maker_per_contract", 0, 1),
+    ("makers.folder_bitcoin-5m-15m-hourly-2026-06-15_maker_per_trade_ci_high", -1, 0),
 ])
 def test_committed_headlines(key, lo, hi):
     assert lo <= results.value(key) <= hi
@@ -81,7 +87,7 @@ def test_committed_headlines(key, lo, hi):
 def test_synthetic_results_are_labelled():
     assert results.provenance("twap_simulation") == "synthetic"
     for t in ("calibration", "longshot", "horizon", "venues", "experts", "correlated", "audit", "falsification",
-              "fees", "liquidity"):
+              "fees", "liquidity", "makers"):
         assert results.provenance(t) == "observed"
 
 
@@ -99,6 +105,7 @@ def test_sources_load_with_expected_sizes():
     from seventypercent.sources import kalshi_crypto
 
     assert int(kalshi_crypto.outcomes()["usable"].sum()) == 1073
+    assert len(marketlens.trades()) == 1_120_031
 
 
 def test_fee_per_dollar_is_rate_times_one_minus_price():
@@ -143,3 +150,35 @@ def test_calibrated_prices_have_zero_excess_brier_on_average():
 def test_terciles_are_equal_sized_even_with_ties():
     t = liquidity.tercile(pd.Series([1.0] * 9))
     assert t.value_counts().tolist() == [3, 3, 3]
+
+
+def test_replay_reports_the_book_standing_before_each_trade():
+    from seventypercent.sources import marketlens as ml
+
+    ev = pd.DataFrame([
+        {"event_type": "snapshot", "t": 1, "price": np.nan, "size": np.nan, "side": None,
+         "bids": '[{"price": 0.40, "size": 10}, {"price": 0.38, "size": 5}]',
+         "asks": '[{"price": 0.45, "size": 7}]'},
+        {"event_type": "trade", "t": 2, "price": 0.45, "size": 3.0, "side": "BUY", "bids": None, "asks": None},
+        {"event_type": "delta", "t": 3, "price": 0.40, "size": 0.0, "side": "BUY", "bids": None, "asks": None},
+        {"event_type": "delta", "t": 4, "price": 0.44, "size": 2.0, "side": "SELL", "bids": None, "asks": None},
+        {"event_type": "trade", "t": 5, "price": 0.38, "size": 1.0, "side": "SELL", "bids": None, "asks": None},
+    ])
+    r = ml.replay(ev)
+    assert r[["bid", "ask"]].values.tolist() == [[0.40, 0.45], [0.38, 0.44]]
+    assert r["side"].tolist() == ["BUY", "SELL"]
+
+
+def test_maker_earnings_split_into_spread_and_outcome():
+    # A taker buys at 0.45 with the mid at 0.425 and the contract loses: the maker keeps 0.45,
+    # 0.025 of it from the spread and 0.425 from the outcome.
+    c, mid, pay = 0.45, 0.425, 0.0
+    assert (c - mid) + (mid - pay) == pytest.approx(c - pay)
+    t = pd.DataFrame({"size": [1.0, 3.0], "c": [0.45, 0.6], "payoff": [0.0, 1.0], "c_mid": [0.425, 0.58],
+                      "two_sided": [True, True], "cluster": ["a", "b"]})
+    v = {}
+    makers.measures(t, makers.Boot(t["cluster"]), np.ones(2, bool), "x", v)
+    assert v["x_maker_per_contract"] == pytest.approx((0.45 - 0.0 + 3 * (0.6 - 1.0)) / 4)
+    assert v["x_spread_per_contract"] + v["x_outcome_per_contract"] == pytest.approx(v["x_maker_per_contract"])
+    assert v["x_taker_return"] == pytest.approx(-(0.45 + 3 * -0.4) / (0.45 + 3 * 0.6))
+    assert v["x_maker_per_trade"] == pytest.approx((0.45 - 0.4) / 2)

@@ -12,6 +12,8 @@ first outcome won. Track 9 checks that reading against the prices themselves.
 
 from __future__ import annotations
 
+import json
+import os
 from functools import lru_cache
 
 import numpy as np
@@ -77,3 +79,61 @@ def at_life_fraction(frac: float) -> pd.DataFrame:
     s = two_sided()
     s = s[s["life_frac"] >= frac].sort_values("time")
     return s.groupby("market_id", as_index=False).head(1).reset_index(drop=True)
+
+
+# Trade-level data. Each market's history file holds every order book snapshot,
+# every change to a price level, and every trade, on one clock. Replaying it gives
+# the best bid and ask standing just before each trade. ``side`` is the taker's
+# side: BUY trades print at the ask, SELL trades at the bid (track 11 checks this).
+
+TRADES_VERSION = 1
+
+
+def replay(events: pd.DataFrame) -> pd.DataFrame:
+    """Best bid and ask standing just before each trade in one market's history."""
+    bids: dict[float, float] = {}
+    asks: dict[float, float] = {}
+    rows = []
+    for row in events.itertuples(index=False):
+        kind = row.event_type
+        if kind == "snapshot":
+            bids = {float(lv["price"]): float(lv["size"]) for lv in json.loads(row.bids)}
+            asks = {float(lv["price"]): float(lv["size"]) for lv in json.loads(row.asks)}
+        elif kind == "delta":
+            book = bids if row.side == "BUY" else asks
+            if row.size == 0:
+                book.pop(row.price, None)
+            else:
+                book[row.price] = row.size
+        elif kind == "trade":
+            rows.append((row.t, row.price, row.size, row.side,
+                         max(bids) if bids else np.nan, min(asks) if asks else np.nan))
+    return pd.DataFrame(rows, columns=["t", "price", "size", "side", "bid", "ask"])
+
+
+def _replay_file(args: tuple[str, str, int]) -> pd.DataFrame:
+    market_id, path, resolved_ms = args
+    t = replay(pd.read_parquet(require("marketlens_books", path)))
+    t["market_id"] = market_id
+    return t[t["t"] < resolved_ms]
+
+
+@lru_cache(maxsize=1)
+def trades() -> pd.DataFrame:
+    """Every trade before resolution, with the book standing before it. Cached after the first build."""
+    from concurrent.futures import ProcessPoolExecutor
+
+    from ..registry import cache_dir
+
+    commit = SOURCES["marketlens_books"].commit[:10]
+    cache = cache_dir() / "marketlens_books" / f"derived-trades-{commit}-v{TRADES_VERSION}.parquet"
+    if not cache.exists():
+        m = markets()
+        jobs = [(r.market_id, f"{r.folder}/{r.file}", int(r.resolved_at.value // 10**6)) for r in m.itertuples()]
+        with ProcessPoolExecutor(max(1, (os.cpu_count() or 2))) as ex:
+            parts = list(ex.map(_replay_file, jobs, chunksize=8))
+        t = pd.concat(parts, ignore_index=True)
+        cache.parent.mkdir(parents=True, exist_ok=True)
+        t.to_parquet(cache.with_suffix(".part"))
+        cache.with_suffix(".part").rename(cache)
+    return pd.read_parquet(cache)

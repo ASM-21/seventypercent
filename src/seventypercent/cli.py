@@ -23,6 +23,7 @@ TRACKS = {
     "falsify": "falsification",
     "fees": "fees",
     "liquidity": "liquidity",
+    "makers": "makers",
 }
 
 

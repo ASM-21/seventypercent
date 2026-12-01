@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0
+
+- Track 11: every recorded Polymarket fill (1.1 million) settled against its outcome and split into spread
+  captured and what the outcome did to the resting order. New finding 10. The trade-level history files are
+  pinned by sha256 and fetched in parallel.
+
 ## 0.2.0
 
 - Track 9: track 2's bets re-priced at real bids, asks and a sweep of taker fees, on a fifth pinned source

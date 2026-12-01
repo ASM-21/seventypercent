@@ -1,6 +1,6 @@
 # Findings
 
-Ten folk claims about prediction markets, tested against public resolved-market data. Each finding states its
+Eleven folk claims about prediction markets, tested against public resolved-market data. Each finding states its
 scope and what would overturn it. Every number here is recomputed from `results/` by `seventypercent claims`,
 which fails the build if the prose and the results disagree. What the literature already knew is in
 [LITERATURE.md](LITERATURE.md); most of what follows is a replication on newer data, not a discovery.
@@ -129,8 +129,8 @@ at the ask lost 63% per dollar. The pattern is real at the midpoint and about as
 of buying longshots, not an edge for a taker who sells them. That agrees with Bürgi, Deng and Whelan (2025) on
 Kalshi, where makers, who earn the spread, do better than takers.
 
-Scope: 7 events of short-lived markets, and a taker crossing the spread. A maker resting at the bid pays no
-fee and no spread, and snapshots cannot show whether such an order would have filled. 46% of half-life
+Scope: 7 samples of short-lived markets, and a taker crossing the spread. A maker resting at the bid pays no
+fee and no spread, and snapshots cannot show whether such an order would have filled; finding 10 follows the fills. 46% of half-life
 longshot books bid 1 cent or less, so part of the pattern there is the price floor on near-decided markets.
 
 Falsified if: on a larger set of order books, backing favourites against longshots at the ask, after fees,
@@ -155,9 +155,40 @@ record, and agrees with the side of 50% the last book sat on in every labelled w
 Falsified if: on one fixed kind of question, the thinnest third of markets score worse than the deepest by an
 interval that excludes zero.
 
+## 10. "Market makers collect the longshot premium." On longshot fills, a little. Across all fills, the resting side lost.
+
+Marketlens's books also record every trade: 1,120,031 fills, $67.6M paid by takers, in the same markets as
+finding 8. 84% of fills with a two-sided book standing printed at the best price on the taker's side, which
+confirms the recorded side is the taker's. Settling each fill against its outcome gives what the resting
+order, the maker, earned.
+
+Where the taker bought a longshot (under 15 cents), the maker who sold it earned +2.0 cents [0.0, +3.3] per
+fill, counting each fill once. That is the longshot pattern of findings 2 and 8, collected by the side that
+does not cross the spread. Weighted by size it is +0.9 cents [−2.2, +1.5], and indistinguishable from zero; the
+takers who bought those longshots returned −33.0% [−51.9%, +64.3%] per dollar, an interval too wide to say much.
+
+Across all fills, weighted by size, the maker lost −2.4 cents [−6.0, −1.2] per contract, against
+0.35 cents of spread captured, and takers returned +5.7% [+2.8%, +12.9%] per dollar. The loss sits in
+sports. The two World Cup games carry 60% of the dollars; without them the maker lost
+−4.2 cents [−7.6, −0.8]. That pattern is consistent with takers trading on news during play, which this data
+cannot confirm. In Bitcoin's short markets, which carry most of the fills, the maker earned
++0.3 cents [0.0, +0.6] per contract by size but −0.7 cents [−1.2, −0.2] per fill. The result
+flips sign with the weighting, so there is no robust maker edge there either.
+
+This sharpens finding 8. Bürgi, Deng and Whelan (2025) find Kalshi makers doing better than takers; on these
+Polymarket books, resting orders earned the longshot premium only on small fills and gave more back to
+informed takers on large ones.
+
+Scope: "maker" is the resting side of one fill, not a firm. Who the maker was, whether one maker held both
+sides, inventory carried between fills, and any rebate are not seen. 7 samples, mostly sports and crypto, June
+to September 2026; a few events carry most of the dollars.
+
+Falsified if: on a larger set of fills, the maker's per-contract result on all fills, weighted by size, gives an
+interval above zero; or its result on longshot fills, counted per fill, gives one at or below zero.
+
 ## What this does not show
 
 - That anyone could profit. Finding 8 models taker fees and the best bid and ask; depth, queue position,
   slippage and capital costs are not modelled. This is research, not trading advice.
 - Anything about Kalshi at a point in time beyond the midterms and three days of 15-minute crypto windows.
-- Causes. Who trades is not measured, and liquidity only as resting depth at one moment.
+- Causes. Who trades is not measured (finding 10 sees fills, not firms), and liquidity only as resting depth at one moment.

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "seventypercent"
-version = "0.2.0"
+version = "0.3.0"
 description = "Folk claims about prediction markets, tested on public resolved-market data, with a build that fails when the prose drifts from the numbers."
 readme = "README.md"
 requires-python = ">=3.10"

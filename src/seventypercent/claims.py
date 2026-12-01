@@ -25,6 +25,7 @@ from . import results as res
 SCANNED = (
     "README.md", "FINDINGS.md", "LITERATURE.md", "BLOCKERS.md", "CONTRIBUTING.md", "ROADMAP.md", "TRACKS.md",
     "reports/track2_longshot.md", "reports/track8_falsification.md", "reports/track9_fees.md", "reports/track10_liquidity.md",
+    "reports/track11_makers.md",
 )
 MINUS = "−"
 
@@ -43,6 +44,11 @@ def pct(d: int = 0, sign: bool = False) -> Callable[[float], str]:
 
 def interval(fmt: Callable[[float], str]) -> Callable[[float, float], str]:
     return lambda a, b: f"[{fmt(a)}, {fmt(b)}]"
+
+
+def cents_ci(v: float, lo: float, hi: float) -> str:
+    c = signed(1)
+    return f"{c(v * 100)} cents [{c(lo * 100)}, {c(hi * 100)}]"
 
 
 def integer(v: float) -> str:
@@ -196,6 +202,29 @@ FIGURES: tuple[Figure, ...] = (
     Figure(("liquidity.kalshi_300s_overall_b", "liquidity.kalshi_300s_overall_b_ci_low",
             "liquidity.kalshi_300s_overall_b_ci_high"), lambda b, lo, hi: f"{b:.2f} [{lo:.2f}, {hi:.2f}]", F,
            "Kalshi crypto slope 5 minutes out"),
+    # Finding 10
+    Figure(("makers.trades",), integer, RF, "Marketlens trades"),
+    Figure(("makers.usd",), lambda v: f"${v / 1e6:.1f}M", F, "taker dollars"),
+    Figure(("makers.share_at_touch",), pct(0), F, "trades at the touch"),
+    Figure(("makers.all_spread_per_contract",), lambda v: f"{v * 100:.2f} cents", F, "spread captured"),
+    Figure(("makers.all_maker_per_contract", "makers.all_maker_per_contract_ci_low",
+            "makers.all_maker_per_contract_ci_high"), cents_ci, RF, "maker per contract"),
+    Figure(("makers.all_taker_return", "makers.all_taker_return_ci_low", "makers.all_taker_return_ci_high"),
+           lambda v, lo, hi: f"{pct(1, True)(v)} {interval(pct(1, True))(lo, hi)}", F, "taker return"),
+    Figure(("makers.longshot_maker_per_trade", "makers.longshot_maker_per_trade_ci_low",
+            "makers.longshot_maker_per_trade_ci_high"), cents_ci, RF, "maker per longshot trade"),
+    Figure(("makers.longshot_maker_per_contract", "makers.longshot_maker_per_contract_ci_low",
+            "makers.longshot_maker_per_contract_ci_high"), cents_ci, F, "maker per longshot contract"),
+    Figure(("makers.longshot_taker_return", "makers.longshot_taker_return_ci_low",
+            "makers.longshot_taker_return_ci_high"),
+           lambda v, lo, hi: f"{pct(1, True)(v)} {interval(pct(1, True))(lo, hi)}", F, "longshot taker return"),
+    Figure(("makers.world_cup_usd_share",), pct(0), F, "World Cup dollar share"),
+    Figure(("makers.no_world_cup_all_maker_per_contract", "makers.no_world_cup_all_maker_per_contract_ci_low",
+            "makers.no_world_cup_all_maker_per_contract_ci_high"), cents_ci, F, "maker without World Cup"),
+    Figure(("makers.folder_bitcoin-5m-15m-hourly-2026-06-15_maker_per_contract", "makers.folder_bitcoin-5m-15m-hourly-2026-06-15_maker_per_contract_ci_low",
+            "makers.folder_bitcoin-5m-15m-hourly-2026-06-15_maker_per_contract_ci_high"), cents_ci, F, "Bitcoin maker per contract"),
+    Figure(("makers.folder_bitcoin-5m-15m-hourly-2026-06-15_maker_per_trade", "makers.folder_bitcoin-5m-15m-hourly-2026-06-15_maker_per_trade_ci_low",
+            "makers.folder_bitcoin-5m-15m-hourly-2026-06-15_maker_per_trade_ci_high"), cents_ci, F, "Bitcoin maker per trade"),
 )
 
 
@@ -217,6 +246,8 @@ REQUIRED_CAVEATS: tuple[Caveat, ...] = (
     Caveat("FINDINGS.md", "That is an inference, not a test", "finding 4's play-money explanation is untested"),
     Caveat("FINDINGS.md", "A maker resting at the bid", "finding 8 models takers only"),
     Caveat("FINDINGS.md", "can only rule out a gap larger than", "finding 9 is a null with limited power"),
+    Caveat("FINDINGS.md", "the resting side of one fill, not a firm", "finding 10 cannot see who the maker was"),
+    Caveat("FINDINGS.md", "flips sign with the weighting", "finding 10's Bitcoin result depends on weights"),
     Caveat("README.md", "fragile", "the Polymarket calibration result fails some attacks"),
     Caveat("README.md", "Not trading advice", "research only"),
     Caveat("README.md", "Page and Clemen (2013)", "the horizon result is a replication"),
@@ -239,6 +270,8 @@ OVERCLAIMS: tuple[Overclaim, ...] = (
               "LITERATURE.md shows the core results were known"),
     Overclaim(r"\b(guaranteed|risk-free|free money|easy profit)\b", "no profitability is shown"),
     Overclaim(r"\bliquidity (does not|doesn't) matter\b", "finding 9 cannot rule out gaps under about 0.03"),
+    Overclaim(r"\bmakers? (always )?(profit|win|earn the (longshot )?premium)\b",
+              "finding 10: the resting side lost overall and its longshot gain depends on weighting"),
     Overclaim(r"\bTODO\b|\bFIXME\b|YOUR-USERNAME|lorem ipsum", "placeholder", blockquote_ok=False),
 )
 

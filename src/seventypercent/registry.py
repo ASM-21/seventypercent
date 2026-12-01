@@ -38,6 +38,7 @@ class Source:
 
 
 _FB_PINS = json.loads((Path(__file__).parent / "forecastbench_pins.json").read_text())
+_ML_PINS = json.loads((Path(__file__).parent / "marketlens_pins.json").read_text())
 
 SOURCES: dict[str, Source] = {
     "forecastbench": Source(
@@ -129,6 +130,16 @@ SOURCES: dict[str, Source] = {
         citation="Prieslei (2026). Kalshi 15-minute crypto markets, order book dataset.",
         note="Kalshi BTC, ETH, SOL and XRP 15-minute markets, order book every 5 seconds, Oct 21 to 23, 2026 (UTC).",
     ),
+    "marketlens_books": Source(
+        key="marketlens_books",
+        repo="marketlenstrade/polymarket-historical-data",
+        commit="6eb9b8efda545eddafb2a8f75acb4bcbca6db019",
+        licence="CC BY 4.0",
+        redistributable=True,
+        files=_ML_PINS,
+        citation="Marketlens (2026). Polymarket historical data, https://marketlens.trade.",
+        note="Every order book change and trade for the same 2,278 markets (about 230 MB of Parquet).",
+    ),
 }
 
 
@@ -154,29 +165,36 @@ class PinError(RuntimeError):
     pass
 
 
-def fetch(source: str, verbose: bool = True) -> list[Path]:
-    """Download every pinned file of one source, verifying its sha256."""
+def _fetch_one(src: Source, path: str, digest: str, verbose: bool) -> Path:
+    dest = local_path(src.key, path)
+    if dest.exists() and sha256(dest) == digest:
+        return dest
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    tmp = dest.with_suffix(dest.suffix + ".part")
+    if verbose:
+        print(f"  {src.key}: {path}")
+    with urllib.request.urlopen(src.url(path), timeout=120) as r, open(tmp, "wb") as f:
+        while chunk := r.read(1 << 20):
+            f.write(chunk)
+    got = sha256(tmp)
+    if got != digest:
+        tmp.unlink()
+        raise PinError(f"{src.key}/{path}: sha256 {got} does not match the pin {digest}")
+    tmp.replace(dest)
+    return dest
+
+
+def fetch(source: str, verbose: bool = True, workers: int = 16) -> list[Path]:
+    """Download every pinned file of one source, verifying its sha256. Files download in parallel."""
+    from concurrent.futures import ThreadPoolExecutor
+
     src = SOURCES[source]
-    out = []
-    for path, digest in sorted(src.files.items()):
-        dest = local_path(source, path)
-        if dest.exists() and sha256(dest) == digest:
-            out.append(dest)
-            continue
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        tmp = dest.with_suffix(dest.suffix + ".part")
-        if verbose:
-            print(f"  {source}: {path}")
-        with urllib.request.urlopen(src.url(path), timeout=120) as r, open(tmp, "wb") as f:
-            while chunk := r.read(1 << 20):
-                f.write(chunk)
-        got = sha256(tmp)
-        if got != digest:
-            tmp.unlink()
-            raise PinError(f"{source}/{path}: sha256 {got} does not match the pin {digest}")
-        tmp.replace(dest)
-        out.append(dest)
-    return out
+    items = sorted(src.files.items())
+    if len(items) > 50 and verbose:
+        print(f"  {source}: {len(items):,} files")
+        verbose = False
+    with ThreadPoolExecutor(workers) as ex:
+        return list(ex.map(lambda kv: _fetch_one(src, kv[0], kv[1], verbose), items))
 
 
 def fetch_all(verbose: bool = True) -> None:

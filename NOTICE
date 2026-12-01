@@ -7,7 +7,8 @@ Code is licensed under the Apache License 2.0. Data is not part of that licence 
 - Anthral Q dataset (Anthral-Labs/anthral-q-dataset): MIT.
 - Kalshi 2026 midterms (Div770770/kalshi-midterms-2026): CC BY 4.0.
 - Polymarket historical data (marketlenstrade/polymarket-historical-data): CC BY 4.0, by Marketlens,
-  https://marketlens.trade. Only markets.csv and snapshots.csv are used.
+  https://marketlens.trade. markets.csv and snapshots.csv are pinned in the repository's registry; the
+  per-market history parquet files (trades and book deltas) are pinned by sha256 and fetched at run time.
 - Kalshi 15-minute crypto order books (prieslei/kalshi-crypto-orderbook-dataset): documentation under MIT; the
   data is derived from Kalshi's public endpoints and governed by Kalshi's terms. Downloaded at run time only and
   never redistributed here.
