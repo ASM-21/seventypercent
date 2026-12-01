@@ -90,6 +90,31 @@ SOURCES: dict[str, Source] = {
         citation="Div770770 (2026). Kalshi 2026 midterm prices against the results.",
         note="Kalshi election-day prices (Nov 3, 2026, 12:17 PM ET) and Kalshi settlements as of Nov 9, 2026.",
     ),
+    "marketlens": Source(
+        key="marketlens",
+        repo="marketlenstrade/polymarket-historical-data",
+        commit="6eb9b8efda545eddafb2a8f75acb4bcbca6db019",
+        licence="CC BY 4.0",
+        redistributable=True,
+        files={
+            "apple-weekly-2026-06-12/markets.csv": "fba4ff116d6345d2902355c80d1f253d17ecd1a80f8d9aa3fc27e25381556cf0",
+            "apple-weekly-2026-06-12/snapshots.csv": "b2103fa0d0da5308cd64b66d351d2031a78e7f546394762bea012551c29bb3be",
+            "bitcoin-5m-15m-hourly-2026-06-15/markets.csv": "7b359c34f3030b42f6a39ea0c62a4027dcf7bf8d9d01f7c2f749fcf76b499556",
+            "bitcoin-5m-15m-hourly-2026-06-15/snapshots.csv": "f6429dabdfb88e802e95d9488840887de33c5dc2a60792d1c77c5f0e744f8af5",
+            "counter-strike-2026-09-10/markets.csv": "85152cf95d427575f9c7658a41b9235e8027467817125bc02ae92bbe813e2274",
+            "counter-strike-2026-09-10/snapshots.csv": "ab74b032f82283d0ac48c15a66040ba42a681931db80704767b17d43c0906e5c",
+            "mlb-2026-07-05/markets.csv": "50315b843d8fcf70026eab86a3283e40a40519f17ef26ccbabb1a3b7d0cf8b4b",
+            "mlb-2026-07-05/snapshots.csv": "99dfb5e0fd0e6ac2e5da214e427040d16aeb0650ca8dc76ecab19adefe24aacd",
+            "nyc-weather-2026-07-16/markets.csv": "df3b86dc3041e572446635068a0885b2adce683f1477313b585a5f0b303423df",
+            "nyc-weather-2026-07-16/snapshots.csv": "b8bb7690a01a0b569f5a81a729cf14cfa71a9d06453c3010065a5b784ccd7423",
+            "ufc-330-2026-08-16/markets.csv": "19ea1b738fe9427aa8ef68ced85b82dcbde6a6c382e7f883bf3b64d096d70384",
+            "ufc-330-2026-08-16/snapshots.csv": "526195d9bf5ed6f7e6b94bc98d69227fb5f4c4bef2e201ac5f7dada618bb97bb",
+            "world-cup-final-2026-07-19/markets.csv": "280907d6d9c24d39d0dc1d08ad0b28ecb6a50af0dc089b3f2a17e6c6e65c92a6",
+            "world-cup-final-2026-07-19/snapshots.csv": "a4106afbe1835e0d865661361d11c91ac26f0831d637330514d0358ade39ec29",
+        },
+        citation="Marketlens (2026). Polymarket historical data, https://marketlens.trade.",
+        note="Polymarket order book summaries every 5 minutes for 2,278 markets in 7 events, June to September 2026.",
+    ),
 }
 
 

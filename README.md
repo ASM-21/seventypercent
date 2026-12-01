@@ -1,6 +1,6 @@
 # seventypercent
 
-When a prediction market says 70%, does it happen 70% of the time? This repository tests eight folk claims about
+When a prediction market says 70%, does it happen 70% of the time? This repository tests nine folk claims about
 prediction markets against public resolved-market data, tries to break each answer, and fails its own build if
 the prose drifts from the numbers.
 
@@ -18,6 +18,9 @@ the prose drifts from the numbers.
   −0.026 [−0.056, +0.004] once five questions settled during a nine-day information gap are removed.
 - Kalshi's 2026 midterm favourites at 90% or more never lost (375 races, 10.7 upsets implied). A shared
   national swing explains the party split, not that.
+- The longshot pattern does not pay a taker. Fading Polymarket longshots earned +1.3% per dollar at quoted
+  prices, gone once prices are 1.7 cents worse; on real order books, backing favourites at the ask returned
+  +0.2% [−1.4%, +1.7%] before fees.
 - Lifetime average prices manufacture an apparent longshot bias on their own, so slopes computed on them are
   not evidence. One public dataset's Polymarket average column is defective.
 
@@ -29,7 +32,8 @@ Full argument, scope and falsification criteria: [FINDINGS.md](FINDINGS.md). Pri
 - Every figure in this README and FINDINGS.md is registered in `src/seventypercent/claims.py` against a key in
   `results/`. `seventypercent claims` fails if one moves, if a required caveat is deleted, or if a withdrawn
   claim reappears. Each of those checks is proved by a test that injects the failure.
-- Track 7 audits the data before anything is scored; track 8 re-runs the headlines under 13 alternative choices.
+- Track 7 audits the data before anything is scored; track 8 re-runs the headlines under 13 alternative choices;
+  track 9 re-prices the bets at real bids, asks and fees.
 - Intervals resample whole markets, events or question pairs, never rows.
 - Results computed on simulated data are labelled `synthetic` and the guard keeps them out of FINDINGS.md.
 
@@ -37,7 +41,7 @@ Full argument, scope and falsification criteria: [FINDINGS.md](FINDINGS.md). Pri
 
 ```
 pip install -e ".[dev]"
-seventypercent all      # fetch, all eight tracks, then the prose guard
+seventypercent all      # fetch, all nine tracks, then the prose guard
 pytest
 ```
 
@@ -56,11 +60,12 @@ never committed. Everything else is redistributable under its own licence; see [
 | 6 | Correlated election outcomes | [track6_correlated](reports/track6_correlated.md) |
 | 7 | Data audit | [track7_audit](reports/track7_audit.md) |
 | 8 | Trying to break tracks 1 and 2 | [track8_falsification](reports/track8_falsification.md) |
+| 9 | Does the longshot pattern survive fees and spreads | [track9_fees](reports/track9_fees.md) |
 
 ## Not trading advice
 
-This is research on historical data. It opens no accounts, places no trades and models no fees beyond what is
-stated. Nothing here says anyone could profit.
+This is research on historical data. It opens no accounts and places no trades. Costs are modelled only as
+taker fees and the best bid and ask. Nothing here says anyone could profit.
 
 ## Licence and citation
 

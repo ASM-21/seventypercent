@@ -24,7 +24,7 @@ from . import results as res
 
 SCANNED = (
     "README.md", "FINDINGS.md", "LITERATURE.md", "BLOCKERS.md", "CONTRIBUTING.md", "ROADMAP.md", "TRACKS.md",
-    "reports/track2_longshot.md", "reports/track8_falsification.md",
+    "reports/track2_longshot.md", "reports/track8_falsification.md", "reports/track9_fees.md",
 )
 MINUS = "−"
 
@@ -157,6 +157,35 @@ FIGURES: tuple[Figure, ...] = (
     # Finding 7
     Figure(("audit.anthral_polymarket_multi_auc",), lambda v: f"AUC {v:.3f}", F, "defective column AUC"),
     Figure(("audit.anthral_kalshi_multi_auc",), lambda v: f"AUC {v:.3f}", F, "Kalshi column AUC"),
+    # Finding 8
+    Figure(("fees.fb_fade_longshot_return_none",), pct(1, True), RF, "fade-longshot gross return"),
+    Figure(("fees.fb_fade_longshot_return_none_ci_low", "fees.fb_fade_longshot_return_none_ci_high"),
+           interval(pct(1, True)), F, "fade-longshot gross CI"),
+    Figure(("fees.fb_fade_longshot_return_kalshi_0.07",), pct(1, True), F, "fade-longshot return at 7%"),
+    Figure(("fees.fb_fade_longshot_return_kalshi_0.07_ci_low", "fees.fb_fade_longshot_return_kalshi_0.07_ci_high"),
+           interval(pct(1, True)), F, "fade-longshot return at 7% CI"),
+    Figure(("fees.fb_fade_longshot_break_even_half_spread_none",), lambda v: f"{v * 100:.1f} cents", RF,
+           "fade-longshot break-even half-spread"),
+    Figure(("fees.ml_markets",), integer, F, "Marketlens markets"),
+    Figure(("fees.ml_events",), lambda v: f"{int(v)} events", F, "Marketlens events"),
+    Figure(("fees.ml_half_life_b", "fees.ml_half_life_b_ci_low", "fees.ml_half_life_b_ci_high"),
+           lambda b, lo, hi: f"{b:.2f} [{lo:.2f}, {hi:.2f}]", F, "half-life slope"),
+    Figure(("fees.ml_first_book_b", "fees.ml_first_book_b_ci_low", "fees.ml_first_book_b_ci_high"),
+           lambda b, lo, hi: f"{b:.2f} [{lo:.2f}, {hi:.2f}]", F, "first-book slope"),
+    Figure(("fees.ml_half_life_back_favourite_mid_none", "fees.ml_half_life_back_favourite_mid_none_ci_low",
+            "fees.ml_half_life_back_favourite_mid_none_ci_high"),
+           lambda v, lo, hi: f"{pct(1, True)(v)} {interval(pct(1, True))(lo, hi)}", F, "favourite at mid"),
+    Figure(("fees.ml_half_life_back_favourite_executable_none",
+            "fees.ml_half_life_back_favourite_executable_none_ci_low",
+            "fees.ml_half_life_back_favourite_executable_none_ci_high"),
+           lambda v, lo, hi: f"{pct(1, True)(v)} {interval(pct(1, True))(lo, hi)}", RF, "favourite at ask"),
+    Figure(("fees.ml_first_book_back_favourite_executable_none",
+            "fees.ml_first_book_back_favourite_executable_none_ci_low",
+            "fees.ml_first_book_back_favourite_executable_none_ci_high"),
+           lambda v, lo, hi: f"{pct(1, True)(v)} {interval(pct(1, True))(lo, hi)}", F, "favourite at first-book ask"),
+    Figure(("fees.ml_half_life_back_longshot_executable_none",), lambda v: f"lost {abs(v) * 100:.0f}% per dollar",
+           F, "longshots at ask"),
+    Figure(("fees.ml_half_life_longshot_bid_at_most_1c",), pct(0), F, "longshot books on the price floor"),
 )
 
 
@@ -176,6 +205,7 @@ REQUIRED_CAVEATS: tuple[Caveat, ...] = (
     Caveat("FINDINGS.md", "Scope: one election", "finding 6 is a single election"),
     Caveat("FINDINGS.md", "not evidence either way", "TWAP slopes are mechanically inflated"),
     Caveat("FINDINGS.md", "That is an inference, not a test", "finding 4's play-money explanation is untested"),
+    Caveat("FINDINGS.md", "A maker resting at the bid", "finding 8 models takers only"),
     Caveat("README.md", "fragile", "the Polymarket calibration result fails some attacks"),
     Caveat("README.md", "Not trading advice", "research only"),
     Caveat("README.md", "Page and Clemen (2013)", "the horizon result is a replication"),

@@ -1,13 +1,14 @@
 # Findings
 
-Eight folk claims about prediction markets, tested against public resolved-market data. Each finding states its
+Nine folk claims about prediction markets, tested against public resolved-market data. Each finding states its
 scope and what would overturn it. Every number here is recomputed from `results/` by `seventypercent claims`,
 which fails the build if the prose and the results disagree. What the literature already knew is in
 [LITERATURE.md](LITERATURE.md); most of what follows is a replication on newer data, not a discovery.
 
 Data: ForecastBench's market questions (Polymarket, Manifold, Metaculus, INFER; 2,279 resolved markets, prices
 dated July 2024 to November 2026), Anthral's Kalshi and Metaculus lifetime averages, 147 questions listed on
-both Polymarket and Manifold, and Kalshi's election-day prices on the 2026 midterms. Sources, licences and pins
+both Polymarket and Manifold, Kalshi's election-day prices on the 2026 midterms, and Marketlens's Polymarket
+order books with real bids and asks. Sources, licences and pins
 are in [NOTICE](NOTICE) and `src/seventypercent/registry.py`.
 
 ## 1. "When Polymarket says 70%, it happens 70% of the time." Mostly holds, and it is fragile.
@@ -112,10 +113,33 @@ Anthral's lifetime average price for Polymarket ranks losers above winners in mu
 ForecastBench is internally consistent (no market's outcome changes between resolution sets), but its
 resolution date is sometimes a scheduled date. Details in `reports/track7_audit.md`.
 
+## 8. "You can make money fading longshots." Not after the spread.
+
+On track 2's Polymarket markets priced under 15%, buying NO at the first observed price returned +1.3%
+[+0.1%, +2.3%] per dollar before costs. Taker fees barely move it: +1.0% [−0.2%, +2.1%] at a 7% rate, Kalshi's.
+The spread is what matters. The bet breaks even once every price paid is 1.7 cents worse than the quote, and
+ForecastBench records no order book, so this part measures the edge, not whether anyone could take it.
+
+Marketlens's Polymarket books do record bid and ask: 2,278 markets in 571 events, June to September 2026, mostly
+sports and crypto that resolve within hours. Halfway through each market's recorded life the slope is
+1.30 [1.13, 1.50], and backing the favourite against every longshot under 15% returned +2.7% [+1.0%, +4.3%] at the
+midpoint. At the price a trader pays, it returned +0.2% [−1.4%, +1.7%] before fees, and −3.3% [−7.1%, −0.2%] at
+each market's first two-sided book, where the slope is 0.86 [0.73, 1.02]. At half life, buying the longshots
+at the ask lost 63% per dollar. The pattern is real at the midpoint and about as wide as the spread: it is a cost
+of buying longshots, not an edge for a taker who sells them. That agrees with Bürgi, Deng and Whelan (2025) on
+Kalshi, where makers, who earn the spread, do better than takers.
+
+Scope: 7 events of short-lived markets, and a taker crossing the spread. A maker resting at the bid pays no
+fee and no spread, and snapshots cannot show whether such an order would have filled. 46% of half-life
+longshot books bid 1 cent or less, so part of the pattern there is the price floor on near-decided markets.
+
+Falsified if: on a larger set of order books, backing favourites against longshots at the ask, after fees,
+returns an interval that sits above zero.
+
 ## What this does not show
 
-- That anyone could profit. No fees, spreads, slippage or capital costs are modelled beyond the returns in
-  finding 2, and the favourite return there is inside its noise. This is research, not trading advice.
+- That anyone could profit. Finding 8 models taker fees and the best bid and ask; depth, queue position,
+  slippage and capital costs are not modelled. This is research, not trading advice.
 - Anything about Kalshi at a point in time before election day; its only point-in-time sample here is the
   midterms.
-- Causes. Liquidity, fees and who trades are not measured.
+- Causes. Liquidity and who trades are not measured.

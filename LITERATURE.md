@@ -23,6 +23,11 @@ figure recomputed and attacked.
   markets.
 - **Short-horizon dynamics.** Qiu and Qiu, "Time-Varying Favorite-Longshot Bias in Polymarket Weather Markets"
   (arXiv:2610.13593): longshots overpriced 30 to 48 hours out, favourites overpriced in the final hours.
+- **Makers earn more than takers, and the bias survives fees.** Bürgi, Deng and Whelan, "Makers and Takers:
+  The Economics of the Kalshi Prediction Market" (CEPR Discussion Paper 20631, 2025), on over 300,000 Kalshi
+  contracts: low-priced contracts lose after fees, high-priced ones earn small positive returns, and makers do
+  better than takers. Read from the abstract only. Finding 8 is consistent on Polymarket order books, where a
+  taker who backs favourites at the ask gets about nothing.
 
 ## Where this repository differs
 
@@ -39,5 +44,5 @@ figure recomputed and attacked.
 
 ## Not yet checked
 
-Play-money calibration studies of Manifold (a LessWrong post on the question could not be fetched), and work on
-fees and spreads as an explanation of the longshot pattern.
+Play-money calibration studies of Manifold (a LessWrong post on the question could not be fetched), and the full
+text of Bürgi, Deng and Whelan (2025).

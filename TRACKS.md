@@ -13,3 +13,4 @@ own report, and its own command (`seventypercent <command>`).
 | 6 | `correlated` | Were 2026 midterm prices underconfident? | Poisson-binomial and a shared national shock |
 | 7 | `audit` | Do the datasets behave as they claim? | Integrity checks |
 | 8 | `falsify` | Do tracks 1 and 2 survive other reasonable choices? | 13 attacks per venue; one synthetic check |
+| 9 | `fees` | Does the longshot pattern survive fees and the spread? | Fee-rate sweep; Polymarket books; event bootstrap |

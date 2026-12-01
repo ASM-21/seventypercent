@@ -21,6 +21,7 @@ TRACKS = {
     "correlated": "correlated",
     "audit": "audit",
     "falsify": "falsification",
+    "fees": "fees",
 }
 
 

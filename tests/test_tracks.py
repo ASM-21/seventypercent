@@ -5,7 +5,7 @@ import pandas as pd
 import pytest
 
 from seventypercent import results
-from seventypercent.tracks import audit, correlated, experts, falsification
+from seventypercent.tracks import audit, correlated, experts, falsification, fees
 
 from .conftest import needs_data
 
@@ -66,6 +66,10 @@ def test_a_shared_shock_widens_the_spread_but_keeps_the_mean():
     ("correlated.heavy_upsets", 0, 0),
     ("audit.fb_conflicting_outcomes", 0, 0),
     ("audit.anthral_polymarket_multi_auc", 0, 0.5),
+    ("fees.fb_fade_longshot_return_none_ci_low", 0, 1),
+    ("fees.ml_half_life_back_favourite_executable_none_ci_low", -1, 0),
+    ("fees.ml_first_book_back_favourite_executable_none_ci_high", -1, 0),
+    ("fees.ml_half_life_auc", 0.6, 1),
 ])
 def test_committed_headlines(key, lo, hi):
     assert lo <= results.value(key) <= hi
@@ -73,7 +77,8 @@ def test_committed_headlines(key, lo, hi):
 
 def test_synthetic_results_are_labelled():
     assert results.provenance("twap_simulation") == "synthetic"
-    for t in ("calibration", "longshot", "horizon", "venues", "experts", "correlated", "audit", "falsification"):
+    for t in ("calibration", "longshot", "horizon", "venues", "experts", "correlated", "audit", "falsification",
+              "fees"):
         assert results.provenance(t) == "observed"
 
 
@@ -85,3 +90,37 @@ def test_sources_load_with_expected_sizes():
     assert len(midterms.races()) == 457
     assert pairs.hourly()["pair_id"].nunique() == 147
     assert fb.check_outcomes_consistent() == 0
+    from seventypercent.sources import marketlens
+
+    assert len(marketlens.markets()) == 2278
+
+
+def test_fee_per_dollar_is_rate_times_one_minus_price():
+    for q in (0.05, 0.5, 0.95):
+        assert fees.fee(q, 0.07) / q == pytest.approx(0.07 * (1 - q))
+
+
+def test_fair_bets_return_zero_before_costs_and_lose_after():
+    q = np.full(1000, 0.2)
+    pay = np.r_[np.ones(200), np.zeros(800)]
+    assert fees.per_dollar(pay, q, 0).mean() == pytest.approx(0)
+    assert fees.per_dollar(pay, q, 0.05).mean() < 0
+    assert fees.break_even_half_spread(pay, q, 0) == 0.0
+
+
+def test_break_even_half_spread_matches_the_edge():
+    # NO bought at 0.90 that wins 92% of the time breaks even at 0.92, a 2-cent half-spread.
+    q = np.full(100, 0.90)
+    pay = np.r_[np.ones(92), np.zeros(8)]
+    assert fees.break_even_half_spread(pay, q, 0) == pytest.approx(0.02, abs=1e-6)
+
+
+def test_orientation_puts_the_cheap_side_first_and_flips_bid_and_ask():
+    s = pd.DataFrame({"market_id": ["a", "b"], "cluster": ["x", "y"], "folder": ["f", "f"],
+                      "midpoint": [0.1, 0.8], "best_bid": [0.08, 0.78], "best_ask": [0.12, 0.82],
+                      "spread": [0.04, 0.04], "y": [0, 1]})
+    o = fees.orient(s)
+    assert o["mid"].tolist() == pytest.approx([0.1, 0.2])
+    assert o["bid"].tolist() == pytest.approx([0.08, 0.18])
+    assert o["ask"].tolist() == pytest.approx([0.12, 0.22])
+    assert o["y"].tolist() == [0, 0]
