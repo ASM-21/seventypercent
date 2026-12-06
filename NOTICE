@@ -9,12 +9,16 @@ Code is licensed under the Apache License 2.0. Data is not part of that licence 
 - Polymarket historical data (marketlenstrade/polymarket-historical-data): CC BY 4.0, by Marketlens,
   https://marketlens.trade. markets.csv and snapshots.csv are pinned in the repository's registry; the
   per-market history parquet files (trades and book deltas) are pinned by sha256 and fetched at run time.
-- Kalshi 15-minute crypto order books (prieslei/kalshi-crypto-orderbook-dataset): documentation under MIT; the
+- Kalshi 15-minute crypto order books (prieslei/kalshi-crypto-orderbook-dataset, release v1.0 assets): documentation under MIT; the
   data is derived from Kalshi's public endpoints and governed by Kalshi's terms. Downloaded at run time only and
   never redistributed here.
 - pm-watcher World Cup archive (yixuuuan/pm-watcher): code under MIT; the prices come from Polymarket, Kalshi,
   42 and Predict.fun public endpoints under each venue's terms. Downloaded at run time only and never
   redistributed here.
+- PredictIt 2018 daily market data, as archived in k5cents/predelect: no licence published; the prices come from
+  PredictIt. Downloaded at run time only and never redistributed here.
+- FiveThirtyEight 2018 House and Senate forecasts (fivethirtyeight/data, forecast-review): CC BY 4.0, by
+  FiveThirtyEight.
 - Manifold and Polymarket pairs (wrongshot/manifold-polymarket-pairs): no licence published. Downloaded at run
   time only and never redistributed here.
 

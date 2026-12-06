@@ -18,6 +18,12 @@ The track tests both readings.
   national. For each rho the track simulates the count of upsets and the
   Democratic and Republican upset counts, and asks whether what happened is
   ordinary.
+
+A second cycle (added in 0.6): the 2018 midterms on PredictIt, 107 House and
+Senate races priced at the close on the eve of the election, next to
+FiveThirtyEight's final forecasts for the same races. The same counts and
+simulations are run, and the market and the model are scored on the same
+races with a race bootstrap.
 """
 
 from __future__ import annotations
@@ -28,6 +34,7 @@ from scipy.stats import norm
 
 from .. import results, stats
 from ..sources import midterms
+from ..sources import midterms2018
 
 RHOS = (0.0, 0.02, 0.05, 0.1, 0.2, 0.3)
 N_SIM = 20_000
@@ -130,12 +137,131 @@ def run(write: bool = True) -> dict:
         values[f"{k}_p_mid_le"] = s["p_mid_le"]
     for rho, n in eff.items():
         values[f"rho{rho}_effective_n"] = n
+    sims18 = cycle_2018(values)
     if write:
         results.write("correlated", values, "observed",
                       "Kalshi 2026 midterm election-day prices; Poisson-binomial under independence, simulation "
                       "under a shared national shock.")
-        results.report("track6_correlated", render(values, sims, buckets))
+        results.report("track6_correlated", render(values, sims, buckets) + render_2018(values, sims18))
     return {"values": values, "sims": sims}
+
+
+FTE_VERSIONS = ("classic", "deluxe", "lite")
+N_BOOT_2018 = 5000
+
+
+def _counts(r: pd.DataFrame, v: dict, pre: str) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    p_fav = r["p_fav"].to_numpy()
+    fav_dem = (r["favored"] == "D").to_numpy()
+    upset = 1 - r["fav_won"].to_numpy()
+    heavy = p_fav >= HEAVY
+    v[f"{pre}_n_races"] = int(len(r))
+    v[f"{pre}_fav_won"] = int(r["fav_won"].sum())
+    v[f"{pre}_upsets"] = int(upset.sum())
+    v[f"{pre}_implied_upsets"] = float((1 - p_fav).sum())
+    v[f"{pre}_indep_p_total_le"] = float(stats.poisson_binomial(1 - p_fav)[: int(upset.sum()) + 1].sum())
+    v[f"{pre}_upsets_dem_fav"] = int(upset[fav_dem].sum())
+    v[f"{pre}_upsets_rep_fav"] = int(upset[~fav_dem].sum())
+    v[f"{pre}_implied_dem_fav"] = float((1 - p_fav[fav_dem]).sum())
+    v[f"{pre}_implied_rep_fav"] = float((1 - p_fav[~fav_dem]).sum())
+    v[f"{pre}_n_heavy"] = int(heavy.sum())
+    v[f"{pre}_heavy_upsets"] = int(upset[heavy].sum())
+    v[f"{pre}_heavy_implied"] = float((1 - p_fav[heavy]).sum())
+    v[f"{pre}_indep_p_heavy_le"] = float(stats.poisson_binomial(1 - p_fav[heavy])[: int(upset[heavy].sum()) + 1].sum())
+    v[f"{pre}_slope_b"] = stats.recalibration(r["p_dem"], r["y_dem"]).b
+    return p_fav, fav_dem, heavy
+
+
+def cycle_2018(v: dict) -> list[dict]:
+    """PredictIt's 2018 eve-of-election prices, and FiveThirtyEight's forecasts on the same races."""
+    r = midterms2018.races()
+    p_fav, fav_dem, heavy = _counts(r, v, "y2018")
+    v["y2018_n_markets"] = int(len(midterms2018.markets()))
+    v["y2018_overround_median"] = float(r["overround"].median())
+    sims = []
+    for rho in RHOS:
+        tot, ud, ur, hv = simulate(r["p_dem"].to_numpy(), fav_dem, rho, heavy=heavy, seed=1)
+        s = {"rho": rho, "p_total_le": float((tot <= v["y2018_upsets"]).mean()),
+             "p_heavy_le": float((hv <= v["y2018_heavy_upsets"]).mean())}
+        sims.append(s)
+        v[f"y2018_rho{rho}_p_total_le"] = s["p_total_le"]
+        v[f"y2018_rho{rho}_p_heavy_le"] = s["p_heavy_le"]
+    # The same counts at the previous day's close, a check on one-off last trades.
+    _counts(midterms2018.races(pd.Timestamp("2018-11-04")), v, "y2018_nov4")
+    # Market against model on the same races, Brier score, race bootstrap.
+    y = r["y_dem"].to_numpy(float)
+    bm = (r["p_dem"].to_numpy() - y) ** 2
+    v["y2018_brier_market"] = float(bm.mean())
+    rng = np.random.default_rng(2018)
+    picks = [rng.integers(0, len(y), len(y)) for _ in range(N_BOOT_2018)]
+    for ver in FTE_VERSIONS:
+        bf = (r[f"p538_{ver}"].to_numpy() - y) ** 2
+        d = bm - bf
+        v[f"y2018_brier_538_{ver}"] = float(bf.mean())
+        v[f"y2018_market_minus_538_{ver}"] = float(d.mean())
+        v[f"y2018_market_minus_538_{ver}_ci_low"], v[f"y2018_market_minus_538_{ver}_ci_high"] = stats.ci(
+            np.array([d[i].mean() for i in picks]))
+    # The model on every race it forecast, as context for the heavy favourites.
+    f = midterms2018.fivethirtyeight()
+    f = f[f["uncalled"] == 0]
+    pf = f["p538_classic"].where(f["p538_classic"] >= 0.5, 1 - f["p538_classic"]).to_numpy()
+    won = ((f["p538_classic"] >= 0.5) == (f["y_dem"] == 1)).to_numpy()
+    hv = (pf >= HEAVY) & (pf < 1)
+    v["y2018_538_n_races"] = int(len(f))
+    v["y2018_538_n_heavy"] = int(hv.sum())
+    v["y2018_538_heavy_upsets"] = int((~won[hv]).sum())
+    v["y2018_538_heavy_implied"] = float((1 - pf[hv]).sum())
+    v["y2018_538_indep_p_heavy_le"] = float(
+        stats.poisson_binomial(1 - pf[hv])[: int((~won[hv]).sum()) + 1].sum())
+    return sims
+
+
+def render_2018(v: dict, sims: list[dict]) -> str:
+    L = [
+        "## A second cycle: the 2018 midterms on PredictIt",
+        "",
+        f"PredictIt listed {v['y2018_n_markets']} markets on 2018 House and Senate races; {v['y2018_n_races']} map to "
+        "a distinct race that was on the ballot between a Democrat and a Republican and was called by December 3, "
+        "2018 (rules in `sources/midterms2018.py`). Prices are the close on November 5, 2018; party markets are "
+        f"normalised to sum to one (median overround {v['y2018_overround_median']:.1%}). PredictIt listed the "
+        "races people wanted to trade, so this sample is the competitive end of the map, unlike Kalshi's 2026 "
+        "listing of every race.",
+        "",
+        "| | Races | Favourite won | Upsets implied | Upsets | P(this few or fewer), independent |",
+        "|---|---:|---:|---:|---:|---:|",
+        f"| All, Nov 5 close | {v['y2018_n_races']} | {v['y2018_fav_won']} | {v['y2018_implied_upsets']:.1f} | "
+        f"{v['y2018_upsets']} | {v['y2018_indep_p_total_le']:.4f} |",
+        f"| All, Nov 4 close | {v['y2018_nov4_n_races']} | {v['y2018_nov4_fav_won']} | "
+        f"{v['y2018_nov4_implied_upsets']:.1f} | {v['y2018_nov4_upsets']} | {v['y2018_nov4_indep_p_total_le']:.4f} |",
+        f"| Favourite at 90% or more, Nov 5 | {v['y2018_n_heavy']} | {v['y2018_n_heavy'] - v['y2018_heavy_upsets']} | "
+        f"{v['y2018_heavy_implied']:.1f} | {v['y2018_heavy_upsets']} | {v['y2018_indep_p_heavy_le']:.3f} |",
+        "",
+        f"Upsets against Democratic favourites: {v['y2018_upsets_dem_fav']} ({v['y2018_implied_dem_fav']:.1f} "
+        f"implied); against Republican favourites: {v['y2018_upsets_rep_fav']} ({v['y2018_implied_rep_fav']:.1f} "
+        f"implied). Race-by-race slope b = {v['y2018_slope_b']:.2f}.",
+        "",
+        "| rho | P(this few upsets or fewer) | P(no more upsets among the 90%+ favourites) |",
+        "|---:|---:|---:|",
+        *[f"| {s['rho']:.2f} | {s['p_total_le']:.3f} | {s['p_heavy_le']:.3f} |" for s in sims],
+        "",
+        "## The market against FiveThirtyEight's model, same races",
+        "",
+        "Brier score on the Democratic win, lower is better. Interval: 5,000 resamples of races.",
+        "",
+        "| Forecast | Brier | Market minus forecast [95% CI] |",
+        "|---|---:|---|",
+        f"| PredictIt, Nov 5 close | {v['y2018_brier_market']:.3f} | |",
+        *[f"| FiveThirtyEight {ver} | {v[f'y2018_brier_538_{ver}']:.3f} | "
+          f"{v[f'y2018_market_minus_538_{ver}']:+.3f} [{v[f'y2018_market_minus_538_{ver}_ci_low']:+.3f}, "
+          f"{v[f'y2018_market_minus_538_{ver}_ci_high']:+.3f}] |" for ver in FTE_VERSIONS],
+        "",
+        f"On all {v['y2018_538_n_races']} called races it forecast, FiveThirtyEight's classic model put "
+        f"{v['y2018_538_n_heavy']} favourites between 90% and 100% (exclusive). They implied "
+        f"{v['y2018_538_heavy_implied']:.1f} upsets and produced {v['y2018_538_heavy_upsets']} "
+        f"(P = {v['y2018_538_indep_p_heavy_le']:.3f} if independent).",
+        "",
+    ]
+    return "\n".join(L)
 
 
 def render(v: dict, sims: list[dict], buckets: list[dict]) -> str:

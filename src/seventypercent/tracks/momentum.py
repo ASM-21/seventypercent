@@ -24,6 +24,15 @@ Two samples, independent of each other:
 * Marketlens's Polymarket books: the midpoint at a quarter and at half of each
   market's recorded life, mostly hours apart. Event bootstrap.
 
+* Kalshi's 15-minute crypto windows (15 days, track 10's sample): the midpoint
+  at a quarter and at half of each window's life, 675 and 450 seconds before
+  close. Slot bootstrap. This sample was added in version 0.6 to test the
+  mid-range lead below out of sample, under the rules fixed in
+  docs/preregistration-momentum-kalshi.md before any figure was computed. As
+  pre-registered, outcomes use the label rule track 10 had at that time
+  (windows finishing within 1 basis point of the strike dropped); the result
+  under track 10's current label is reported beside it.
+
 A second, model-free view: within each tenth of the current price, the outcome
 rate minus the price for markets that rose, minus the same for markets that
 fell, averaged over the tenths.
@@ -41,6 +50,7 @@ import pandas as pd
 
 from .. import results, stats
 from ..sources import forecastbench as fb
+from ..sources import kalshi_crypto as kc
 from ..sources import marketlens as ml
 
 CLIP = 0.01
@@ -130,6 +140,15 @@ def marketlens_pairs() -> pd.DataFrame:
     return h.merge(q, on="market_id")
 
 
+KALSHI_BEFORE, KALSHI_NOW = 675, 450  # a quarter and half of a 15-minute window, fixed in the pre-registration
+
+
+def kalshi_pairs(legacy: bool = True) -> pd.DataFrame:
+    before = kc.snapshot(KALSHI_BEFORE, legacy=legacy)[["event_ticker", "mid"]].rename(columns={"mid": "p_before"})
+    now = kc.snapshot(KALSHI_NOW, legacy=legacy)[["event_ticker", "mid", "y", "cluster"]].rename(columns={"mid": "p_now"})
+    return now.merge(before, on="event_ticker")
+
+
 def run(write: bool = True) -> dict:
     v: dict = {}
     f = forecastbench_pairs()
@@ -138,6 +157,8 @@ def run(write: bool = True) -> dict:
     for plat in ("polymarket", "manifold", "metaculus"):
         analyse(f[f["platform"] == plat], "cluster", f"fb_{plat}", v, seed=1)
     analyse(marketlens_pairs(), "cluster", "ml", v, seed=2)
+    analyse(kalshi_pairs(legacy=True), "cluster", "kalshi_prereg", v, seed=3)
+    analyse(kalshi_pairs(legacy=False), "cluster", "kalshi_current_label", v, seed=3)
     if write:
         results.write("momentum", v, "observed",
                       "Outcome on current price and last move, logistic; market or event bootstrap.")
@@ -167,7 +188,9 @@ def render(v: dict) -> str:
     ]
     for pre, label in (("fb_markets", "ForecastBench, Polymarket and Manifold"), ("fb_polymarket", "Polymarket"),
                        ("fb_manifold", "Manifold"), ("fb_metaculus", "Metaculus (not a market)"),
-                       ("ml", "Marketlens Polymarket books")):
+                       ("ml", "Marketlens Polymarket books"),
+                       ("kalshi_prereg", "Kalshi 15-minute crypto, pre-registered"),
+                       ("kalshi_current_label", "Kalshi 15-minute crypto, current label")):
         L.append(f"| {label} | {v[f'{pre}_n']:,} | {v[f'{pre}_clusters']:,} | {v[f'{pre}_rose']} / "
                  f"{v[f'{pre}_fell']} | {v[f'{pre}_median_abs_move']:.3f} | {v[f'{pre}_b']:.2f} "
                  f"[{v[f'{pre}_b_ci_low']:.2f}, {v[f'{pre}_b_ci_high']:.2f}] | {_f(v[f'{pre}_c'])} "
@@ -178,7 +201,9 @@ def render(v: dict) -> str:
     L += [
         "",
         "The middle column is current prices from 30% to 70%. That cut was picked after seeing which tenths drove "
-        "the binned gap, so it is exploratory.",
+        "the binned gap on ForecastBench, so it is exploratory there. On Kalshi's crypto windows it is the "
+        "pre-registered test (docs/preregistration-momentum-kalshi.md): the lead replicates only if that interval "
+        "sits above zero.",
         "",
         "Scope: two snapshots per pair, not a continuous price path; moves within the gap are not seen. Prices "
         "are clipped at 1% and 99% on the log-odds scale.",

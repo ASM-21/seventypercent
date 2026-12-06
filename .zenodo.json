@@ -1,0 +1,33 @@
+{
+  "title": "seventypercent: folk claims about prediction markets, tested on public resolved-market data",
+  "upload_type": "software",
+  "description": "seventypercent tests thirteen folk claims about prediction markets against public resolved-market data (ForecastBench, Marketlens Polymarket order books and fills, Kalshi election, crypto and World Cup prices, PredictIt and FiveThirtyEight on the 2018 midterms), tries to break each answer, and fails its own build if the prose drifts from the numbers. Polymarket is close to calibrated (expected calibration error 0.017 on 1,573 markets, inside the noise floor) but fragile; Manifold is not. Longshots are overpriced on both (calibration slopes 1.14 and 1.34), yet the pattern is about as wide as the spread, so fading longshots does not pay a taker. Election favourites won more often than priced on Kalshi in 2026 and PredictIt in 2018, where the market matched FiveThirtyEight's classic model. Real and play money score the same on the same questions, thin Kalshi books are no less accurate than deep ones on a fixed question, and an exploratory momentum lead failed a pre-registered test.",
+  "creators": [
+    {
+      "name": "Morrissey, Andrew",
+      "orcid": "0009-0004-8758-2687"
+    }
+  ],
+  "license": "apache-2.0",
+  "access_right": "open",
+  "version": "0.6.0",
+  "keywords": [
+    "prediction markets",
+    "calibration",
+    "favourite-longshot bias",
+    "forecasting",
+    "election forecasting",
+    "market microstructure",
+    "pre-registration",
+    "falsification",
+    "reproducible research"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/ASM-21/seventypercent",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    }
+  ],
+  "notes": "This is independent personal work, done on my own time. It is not connected to my employer and uses no employer data, information or resources. Not trading advice."
+}

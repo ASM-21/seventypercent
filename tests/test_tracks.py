@@ -70,7 +70,16 @@ def test_a_shared_shock_widens_the_spread_but_keeps_the_mean():
     ("fees.ml_half_life_back_favourite_executable_none_ci_low", -1, 0),
     ("fees.ml_first_book_back_favourite_executable_none_ci_high", -1, 0),
     ("fees.ml_half_life_auc", 0.6, 1),
-    ("liquidity.kalshi_300s_n", 1073, 1073),
+    ("liquidity.kalshi_300s_n", 5621, 5621),
+    ("liquidity.kalshi_300s_legacy_n", 5296, 5296),
+    ("liquidity.kalshi_label_agrees_with_last_reading", 1, 1),
+    ("liquidity.kalshi_300s_overall_b_ci_low", 1.0, 2),
+    ("momentum.kalshi_prereg_mid_gap_ci_low", -1, 0),
+    ("momentum.kalshi_prereg_mid_gap_ci_high", 0, 1),
+    ("correlated.y2018_n_races", 108, 108),
+    ("correlated.y2018_market_minus_538_classic_ci_low", -1, 0),
+    ("correlated.y2018_market_minus_538_classic_ci_high", 0, 1),
+    ("correlated.y2018_rho0.3_p_total_le", 0, 0.05),
     ("liquidity.comparisons_excluding_zero", 0, 0),
     ("liquidity.kalshi_label_agrees_with_final_mid", 0.99, 1),
     ("makers.trades", 1_120_031, 1_120_031),
@@ -117,7 +126,16 @@ def test_sources_load_with_expected_sizes():
     assert len(marketlens.markets()) == 2278
     from seventypercent.sources import kalshi_crypto
 
-    assert int(kalshi_crypto.outcomes()["usable"].sum()) == 1073
+    o = kalshi_crypto.outcomes()
+    assert int(o["usable"].sum()) == 5621
+    assert int(o["legacy_usable"].sum()) == 5296
+    assert (o.loc[o["label"] == "tie", "usable"] == 0).all()
+    from seventypercent.sources import midterms2018
+
+    r = midterms2018.races()
+    assert len(r) == 108
+    assert r["race"].is_unique
+    assert r["p_dem"].between(0, 1).all()
     assert len(marketlens.trades()) == 1_120_031
     from seventypercent.sources import pmwatcher
 
@@ -238,3 +256,11 @@ def test_closing_prices_are_normalised_and_knockouts_are_never_level():
     g = pw.games()
     assert not g.loc[g["stage"] == "knockout", "level"].any()
     assert (g.loc[g["stage"] == "group", "y"] == "D").sum() == 20
+
+
+def test_predictit_2018_symbols_map_to_races():
+    from seventypercent.sources.midterms2018 import _race_from_symbol
+
+    assert _race_from_symbol("NY22.2018") == "NY-22"
+    assert _race_from_symbol("CA48.2018") == "CA-48"
+    assert _race_from_symbol("PARTY.MNSEN.18") == "MN-S2"

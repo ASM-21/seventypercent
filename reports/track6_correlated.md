@@ -39,3 +39,36 @@ Each race keeps its own correct price; rho is the share of the uncertainty that 
 The swing that best explains the result, at rho = 0.1, is +0.29 race-level standard deviations toward the Democrats. Under a shared shock of that kind the effective number of independent races is about 283, not 457.
 
 What this does and does not show. A national swing can explain the party split, but only a large one: the lopsided split stops being extraordinary once about 30% of the uncertainty is national. It does not explain the missing upsets among heavy favourites: 375 races priced at 90% or more implied 10.7 upsets and produced 0, which stays unlikely under every rho tested. Nor is it the price floor: the 114 of those races whose underdog traded above 3 cents implied 6.0 upsets and produced 0. That is the favourite-longshot pattern of track 2 again, now on real-money election contracts. It is one election, so it cannot by itself say how often this happens.
+## A second cycle: the 2018 midterms on PredictIt
+
+PredictIt listed 118 markets on 2018 House and Senate races; 108 map to a distinct race that was on the ballot between a Democrat and a Republican and was called by December 3, 2018 (rules in `sources/midterms2018.py`). Prices are the close on November 5, 2018; party markets are normalised to sum to one (median overround 2.0%). PredictIt listed the races people wanted to trade, so this sample is the competitive end of the map, unlike Kalshi's 2026 listing of every race.
+
+| | Races | Favourite won | Upsets implied | Upsets | P(this few or fewer), independent |
+|---|---:|---:|---:|---:|---:|
+| All, Nov 5 close | 108 | 95 | 24.7 | 13 | 0.0020 |
+| All, Nov 4 close | 108 | 94 | 25.4 | 14 | 0.0027 |
+| Favourite at 90% or more, Nov 5 | 28 | 28 | 1.4 | 0 | 0.246 |
+
+Upsets against Democratic favourites: 4 (13.0 implied); against Republican favourites: 9 (11.7 implied). Race-by-race slope b = 3.13.
+
+| rho | P(this few upsets or fewer) | P(no more upsets among the 90%+ favourites) |
+|---:|---:|---:|
+| 0.00 | 0.002 | 0.245 |
+| 0.02 | 0.002 | 0.245 |
+| 0.05 | 0.002 | 0.248 |
+| 0.10 | 0.002 | 0.254 |
+| 0.20 | 0.003 | 0.277 |
+| 0.30 | 0.005 | 0.312 |
+
+## The market against FiveThirtyEight's model, same races
+
+Brier score on the Democratic win, lower is better. Interval: 5,000 resamples of races.
+
+| Forecast | Brier | Market minus forecast [95% CI] |
+|---|---:|---|
+| PredictIt, Nov 5 close | 0.092 | |
+| FiveThirtyEight classic | 0.093 | -0.001 [-0.013, +0.011] |
+| FiveThirtyEight deluxe | 0.080 | +0.012 [+0.002, +0.022] |
+| FiveThirtyEight lite | 0.102 | -0.011 [-0.023, +0.002] |
+
+On all 504 called races it forecast, FiveThirtyEight's classic model put 287 favourites between 90% and 100% (exclusive). They implied 3.2 upsets and produced 1 (P = 0.160 if independent).

@@ -35,6 +35,14 @@ figure recomputed and attacked.
   Economica. An early test of how bookmakers price football results, draws included. Findings 11 and 12 are
   on prediction-market venues rather than bookmakers, on one tournament. Read from the listing only.
 
+## Election markets
+
+- Rothschild, D. (2009). Forecasting elections: comparing prediction markets, polls, and their biases. Public
+  Opinion Quarterly 73(5). Compares Intrade prices with polls in 2008 after adjusting each for its known biases,
+  the market's favourite-longshot bias among them. Finding 6 sees the same direction on Kalshi's 2026 and
+  PredictIt's 2018 midterm prices, and compares the 2018 prices with FiveThirtyEight's model rather than polls.
+  Read from the listing only.
+
 ## Momentum and reaction to news
 
 - Angelini, G., De Angelis, L. and Singleton, C. (2022). Informational efficiency and behaviour within in-play
@@ -53,7 +61,7 @@ figure recomputed and attacked.
 - It shows that a public World Cup archive's "draws were overpriced" result comes from scoring knockouts,
   which the archive records after penalties, against 90-minute prices (finding 11).
 - It treats the midterms as correlated trials and separates the national swing from the heavy-favourite
-  result (finding 6).
+  result, then checks a second cycle where the upsets split across parties (finding 6).
 - It finds that most of a published-style superforecaster edge in ForecastBench's July 2024 round comes from a
   nine-day information gap (finding 5). ForecastBench itself (Karger et al., ICLR 2025) compares forecasters
   with each other and with models, and is the source of the data.
