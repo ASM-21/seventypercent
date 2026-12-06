@@ -32,8 +32,11 @@ class Source:
     files: dict[str, str]  # path -> sha256
     citation: str
     note: str = ""
+    url_template: str = ""  # set for files served from a tagged release instead of the git tree
 
     def url(self, path: str) -> str:
+        if self.url_template:
+            return self.url_template.format(repo=self.repo, commit=self.commit, path=path)
         return RAW.format(repo=self.repo, commit=self.commit, path=path)
 
 
@@ -119,16 +122,31 @@ SOURCES: dict[str, Source] = {
     "kalshi_crypto": Source(
         key="kalshi_crypto",
         repo="prieslei/kalshi-crypto-orderbook-dataset",
-        commit="2fd65eb0a92358df26a420fecac6fc43d56a97e2",
+        commit="v1.0",
         licence="MIT for the documentation; the data is derived from Kalshi's public endpoints under Kalshi's terms",
         redistributable=False,
+        url_template="https://github.com/{repo}/releases/download/{commit}/{path}",
         files={
-            "data/kl_2026-10-21.parquet": "be48e443cbd98e13740bda2aa7942ba72611ad66b8cebffa13c9e957bce67e10",
-            "data/kl_2026-10-22.parquet": "42f6b7606010b4fd6a759738bc87581df7ed0f0a940df58ec95edda80ca8eb1c",
-            "data/kl_2026-10-23.parquet": "ab1f31062819bc92472af4c293ed1c8f4169b407d00e4391ea84f3d8235e3b10",
+            "kl_2026-10-09.parquet": "b21b2a5df03310355a82f6376c63faafaacb6f8556693809638041d65403d72c",
+            "kl_2026-10-10.parquet": "f8d31b72aaf39c23444dddf4259df5cb12aefb6aefcdc7237d232dda033ec19f",
+            "kl_2026-10-11.parquet": "64bd4c765f717090fc551f8e0083b1559a29a6cfee7d6c3f4f10dfc7967dd1d4",
+            "kl_2026-10-12.parquet": "cfd6f44aaf75d1b21613d3e99819031c3c862ad788d08dd399d97fa1ec0c284d",
+            "kl_2026-10-13.parquet": "40d1b4e5171e05f053943f4bd6db08ba3463dc5be0436a7f79a7443678ac651f",
+            "kl_2026-10-14.parquet": "56646c9925af2899b492115055408124a334d4b09f3080a6dadc91156dce9140",
+            "kl_2026-10-15.parquet": "1e2825f6f025ec13fd848283656d599cf36251e0775516525f0100b54792ce2b",
+            "kl_2026-10-16.parquet": "24cfb32ae2f1585723685b47c3dd445b0f944848834eeee18ecf7efd0a04c73a",
+            "kl_2026-10-17.parquet": "4b2c41301e08db60ae17d1cbd690b05201c72d7812c2c05fe95a37f57f71dcdb",
+            "kl_2026-10-18.parquet": "0d2e7f46755ec6efbb17a9bb54962abcd8e746172931403b9a403336942d5117",
+            "kl_2026-10-19.parquet": "e65f016541665f9160530c28dedd740ed8ff892ef8f9754d668d31df1851a0ae",
+            "kl_2026-10-20.parquet": "98dcd6c646cc8859ac0f127118cb298d4b92a3585e3de56180e82d1946648c38",
+            "kl_2026-10-21.parquet": "be48e443cbd98e13740bda2aa7942ba72611ad66b8cebffa13c9e957bce67e10",
+            "kl_2026-10-22.parquet": "42f6b7606010b4fd6a759738bc87581df7ed0f0a940df58ec95edda80ca8eb1c",
+            "kl_2026-10-23.parquet": "ab1f31062819bc92472af4c293ed1c8f4169b407d00e4391ea84f3d8235e3b10",
         },
-        citation="Prieslei (2026). Kalshi 15-minute crypto markets, order book dataset.",
-        note="Kalshi BTC, ETH, SOL and XRP 15-minute markets, order book every 5 seconds, Oct 21 to 23, 2026 (UTC).",
+        citation="Prieslei (2026). Kalshi 15-minute crypto markets, order book dataset, release v1.0.",
+        note="Kalshi BTC, ETH, SOL and XRP 15-minute markets, order book every 5 seconds, Oct 9 to 23, 2026 (UTC): "
+        "all 15 days, from the release assets. The three days also committed upstream (Oct 21 to 23, at commit "
+        "2fd65eb0a9) are byte-identical to the release copies.",
     ),
     "pmwatcher": Source(
         key="pmwatcher",
@@ -150,6 +168,32 @@ SOURCES: dict[str, Source] = {
         files=_ML_PINS,
         citation="Marketlens (2026). Polymarket historical data, https://marketlens.trade.",
         note="Every order book change and trade for the same 2,278 markets (about 230 MB of Parquet).",
+    ),
+    "predictit2018": Source(
+        key="predictit2018",
+        repo="k5cents/predelect",
+        commit="cc973d5878daeeedd4f6e3b15912f11277817252",
+        licence="none stated",
+        redistributable=False,
+        files={
+            "2018/data/DailyMarketData.zip": "f6737df5f45840b4235ee8b03c0e542cf24ca3fbf937d3a6e6763a2da057ac21",
+        },
+        citation="Nicholls, K. (2018). predelect: PredictIt electoral market data, 2018 daily prices.",
+        note="Daily open, high, low and close for PredictIt's 118 race markets of the 2018 midterms, Jan 2017 to "
+        "Dec 2018. No licence file upstream. Downloaded at run time for analysis; never committed here.",
+    ),
+    "fte2018": Source(
+        key="fte2018",
+        repo="fivethirtyeight/data",
+        commit="4c1ff5e3aef1816ae04af63218015066e186c147",
+        licence="CC BY 4.0",
+        redistributable=True,
+        files={
+            "forecast-review/forecast_results_2018.csv": "f06b04061ecf9af5996c433b9b9de3be2045ef615e53bfdf794ebae587e136a8",
+        },
+        citation="FiveThirtyEight (2018). How FiveThirtyEight's 2018 midterm forecasts did: forecast_results_2018.csv.",
+        note="FiveThirtyEight's final classic, deluxe and lite forecasts for every 2018 House, Senate and governor "
+        "race (morning of Nov 6, 2018), with the winner as of Dec 3, 2018.",
     ),
 }
 

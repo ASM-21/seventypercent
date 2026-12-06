@@ -13,7 +13,9 @@ ForecastBench pairs are consecutive observations of one question, median 14 days
 | Manifold | 655 | 237 | 243 / 330 | 0.020 | 1.37 [1.01, 1.97] | −0.25 [−0.77, +0.27] | +0.080 [+0.012, +0.155] | 127, +0.284 [+0.124, +0.434] |
 | Metaculus (not a market) | 513 | 165 | 124 / 262 | 0.021 | 1.21 [0.87, 1.81] | +0.57 [−0.47, +1.73] | +0.174 [+0.020, +0.315] | 133, +0.220 [+0.045, +0.380] |
 | Marketlens Polymarket books | 1,362 | 98 | 508 / 585 | 0.075 | 1.31 [1.09, 1.56] | −0.03 [−0.26, +0.22] | +0.053 [−0.022, +0.131] | 387, +0.017 [−0.127, +0.153] |
+| Kalshi 15-minute crypto, pre-registered | 5,296 | 1,412 | 2654 / 2590 | 0.133 | 1.22 [1.10, 1.34] | −0.05 [−0.19, +0.09] | −0.031 [−0.064, +0.004] | 1743, −0.033 [−0.087, +0.025] |
+| Kalshi 15-minute crypto, current label | 5,621 | 1,413 | 2821 / 2744 | 0.131 | 1.15 [1.04, 1.27] | −0.08 [−0.21, +0.06] | −0.035 [−0.069, −0.001] | 1917, −0.030 [−0.084, +0.025] |
 
-The middle column is current prices from 30% to 70%. That cut was picked after seeing which tenths drove the binned gap, so it is exploratory.
+The middle column is current prices from 30% to 70%. That cut was picked after seeing which tenths drove the binned gap on ForecastBench, so it is exploratory there. On Kalshi's crypto windows it is the pre-registered test (docs/preregistration-momentum-kalshi.md): the lead replicates only if that interval sits above zero.
 
 Scope: two snapshots per pair, not a continuous price path; moves within the gap are not seen. Prices are clipped at 1% and 99% on the log-odds scale.

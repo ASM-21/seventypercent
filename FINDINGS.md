@@ -1,14 +1,16 @@
 # Findings
 
-Fourteen folk claims about prediction markets, tested against public resolved-market data. Each finding states its
+Thirteen folk claims about prediction markets, tested against public resolved-market data, and one finding
+about the data itself (finding 7). Each finding states its
 scope and what would overturn it. Every number here is recomputed from `results/` by `seventypercent claims`,
 which fails the build if the prose and the results disagree. What the literature already knew is in
 [LITERATURE.md](LITERATURE.md); most of what follows is a replication on newer data, not a discovery.
 
 Data: ForecastBench's market questions (Polymarket, Manifold, Metaculus, INFER; 2,279 resolved markets, prices
 dated July 2024 to November 2026), Anthral's Kalshi and Metaculus lifetime averages, 147 questions listed on
-both Polymarket and Manifold, Kalshi's election-day prices on the 2026 midterms, Marketlens's Polymarket
-order books with real bids and asks, a public collection of Kalshi's 15-minute crypto order books, and pm-watcher's closing prices for the
+both Polymarket and Manifold, Kalshi's election-day prices on the 2026 midterms, PredictIt's prices and
+FiveThirtyEight's forecasts for the 2018 midterms, Marketlens's Polymarket
+order books with real bids and asks, fifteen days of Kalshi's 15-minute crypto order books, and pm-watcher's closing prices for the
 2026 World Cup on four venues. Sources, licences and pins
 are in [NOTICE](NOTICE) and `src/seventypercent/registry.py`.
 
@@ -93,7 +95,7 @@ Scope: one round, 57 questions, a nine-day information gap.
 Falsified if: a round where forecasts and prices share one timestamp shows superforecasters ahead with an
 interval that excludes zero.
 
-## 6. "Election markets were underconfident in 2026." Partly a shared national swing, partly the longshot pattern again.
+## 6. "Election markets were underconfident in 2026." Yes, and PredictIt was in 2018. A shared swing explains only part of it.
 
 The election-day favourite won 440 of 457 settled 2026 House, Senate and governor races on Kalshi. The prices
 implied 31.9 upsets; there were 17, and 16 of them went against Republican favourites. Read race by race that
@@ -103,9 +105,23 @@ favourites are not explained that way. The 375 races priced at 90% or more impli
 none, and the 114 of those whose underdog traded above 3 cents implied 6.0 and produced none (p = 0.018 even at
 30% national uncertainty).
 
-Scope: one election. It cannot say how often this happens.
+The 2018 midterms on PredictIt show the same thing without the swing. At the close on the eve of the election,
+the favourite won 95 of 108 distinct House and Senate races: 13 upsets where 24.7 were implied (p = 0.0020 if
+independent), b = 3.13. The upsets split across the parties, 9 against Republican favourites (11.7 implied) and
+4 against Democratic favourites (13.0 implied), so a national swing has little to explain: with 30% of the
+uncertainty national, this few upsets still has probability 0.005. The previous day's close gives
+14 upsets where 25.4 were implied. PredictIt listed mostly competitive races, capped stakes at $850 and took
+10% of profits and 5% of withdrawals, which keeps prices away from 0 and 100;
+that is a candidate cause, not tested here. Its 28 favourites at 90% or more, with 1.4 upsets implied, all won, too few to say anything about the
+heavy end.
 
-Falsified if: the 2028 cycle, or past cycles, show heavy favourites losing at about the rate their prices imply.
+On the same 108 races FiveThirtyEight's final forecast did no better than the market: its classic model scored
+0.093 against the market's 0.092 in Brier score, a difference of −0.001 [−0.013, +0.011]. Its deluxe model,
+which adds expert race ratings, beat the market by +0.012 [+0.002, +0.022].
+
+Scope: two elections on two venues. Two cycles cannot say how often this happens.
+
+Falsified if: the 2028 cycle, or other past cycles, show favourites losing at about the rate their prices imply.
 
 ## 7. Two of the public datasets have defects worth knowing about.
 
@@ -139,19 +155,21 @@ returns an interval that sits above zero.
 
 ## 9. "Thin markets are less accurate." Not detectably, when the question is held fixed.
 
-On 1,073 of Kalshi's 15-minute crypto windows (will BTC, ETH, SOL or XRP close above where the window opened,
-October 21 to 23, 2026), scored 5 minutes before close, the thinnest third of books within each asset scored the
-same as the deepest third: the difference in Brier score beyond what calibrated prices would get is
-0.000 [−0.027, +0.027]. Across 3 times before close, 2 ways of splitting, and Polymarket's books in finding 8,
+On 5,621 of Kalshi's 15-minute crypto windows (will BTC, ETH, SOL or XRP finish above the level the window
+opened at, October 9 to 23, 2026), scored 5 minutes before close, the thinnest third of books within each asset
+scored the same as the deepest third: the difference in Brier score beyond what calibrated prices would get is
+−0.005 [−0.016, +0.007]. Across 3 times before close, 2 ways of splitting, and Polymarket's books in finding 8,
 0 of 7 comparisons give an interval that excludes zero. Kagan and Baiocchi (2026) find Kalshi accuracy rising
 with volume across all its markets, which compares different questions; holding the question fixed, this
-sample can only rule out a gap larger than about 0.03.
+sample can only rule out a gap larger than about 0.02.
 
-These markets also show no clear longshot pattern at a point in time: the slope 5 minutes out is
-1.04 [0.88, 1.26].
+These markets show a mild longshot pattern even though a 15-minute contract has almost no time to run: the
+slope 5 minutes out is 1.10 [1.03, 1.18]. Versions before 0.6 dropped windows that finished within 1 basis
+point of the strike. That drop selects on the outcome and pushed the slope to 1.20 [1.12, 1.29]; the outcome
+now comes from the next window's strike, which is set from the same index at the moment this window closes.
 
-Scope: one product over three days. The outcome is derived from the settlement index, not Kalshi's settlement
-record, and agrees with the side of 50% the last book sat on in every labelled window.
+Scope: one product over fifteen days. The outcome is derived from the index, not Kalshi's settlement record,
+and agrees with the side of 50% the last book sat on in 99.9% of windows.
 
 Falsified if: on one fixed kind of question, the thinnest third of markets score worse than the deepest by an
 interval that excludes zero.
@@ -226,7 +244,7 @@ to 1.
 Falsified if: over several tournaments, Polymarket's paired Brier score beats Kalshi's by an interval that
 excludes zero, or the venue average beats the best single venue.
 
-## 13. "Prices underreact: a market that just rose keeps rising." Not in the test set out. One exploratory cut points that way on play money.
+## 13. "Prices underreact: a market that just rose keeps rising." Not in the test set out, and the one lead failed a pre-registered test.
 
 If prices are efficient, the last move tells you nothing about the outcome once you know the current price. A
 logistic fit of the outcome on the current price and the last move, both in log-odds, puts the coefficient on
@@ -242,6 +260,14 @@ That cut was picked after seeing which tenths drove the pattern, so it is a lead
 community forecast, which is not a market, shows the same carry-over, +22.0 points [+4.5, +38.0], which fits a
 forecast that is built to update slowly.
 
+The mid-range cut was then written down as a test before any figure was computed
+([docs/preregistration-momentum-kalshi.md](docs/preregistration-momentum-kalshi.md)) and run on 5,296 Kalshi
+15-minute crypto windows, comparing the price 7.5 minutes before close with the price 3.75 minutes earlier.
+Among windows priced 30% to 70%, risers minus fallers was −3.3 points [−8.7, +2.5] on 1,743 windows, and the
+coefficient on the last move was −0.05 [−0.19, +0.09]. The lead does not replicate there. That is a different
+product moving over minutes, not weeks, so it does not settle the Manifold result; it does say the pattern is
+not general.
+
 Angelini, De Angelis and Singleton (2022) found in-play football prices on Betfair overreacting to some goals and
 underreacting to others; see LITERATURE.md.
 
@@ -254,5 +280,5 @@ Falsified if: on a fresh sample, mid-range Polymarket risers beat fallers by an 
 
 - That anyone could profit. Finding 8 models taker fees and the best bid and ask; depth, queue position,
   slippage and capital costs are not modelled. This is research, not trading advice.
-- Anything about Kalshi at a point in time beyond the midterms and three days of 15-minute crypto windows.
+- Anything about Kalshi at a point in time beyond the 2026 midterms and fifteen days of 15-minute crypto windows.
 - Causes. Who trades is not measured (finding 10 sees fills, not firms), and liquidity only as resting depth at one moment.

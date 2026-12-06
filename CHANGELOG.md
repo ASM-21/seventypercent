@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.6.0
+
+- Track 6: the 2018 midterms on PredictIt (108 races) and FiveThirtyEight's forecasts on the same races, two new
+  pinned sources. Finding 6 now covers two cycles; the market matched FiveThirtyEight's classic model.
+- Track 10: Kalshi crypto order books extended from 3 to 15 days (release v1.0 assets). Outcomes taken from the
+  next window's strike; the old rule, which dropped windows within 1 basis point of the strike and inflated the
+  slope, is reported alongside. Finding 9 updated.
+- Track 13: finding 13's mid-price lead tested as pre-registered in docs/preregistration-momentum-kalshi.md on
+  Kalshi crypto windows. It did not replicate.
+- README in the house format (rule tested, verdict, independence note); CITATION.cff, .zenodo.json,
+  PUBLISHING.md and release notes added. Claim count corrected to thirteen plus one data finding.
+
 ## 0.5.0
 
 - Track 13: momentum. Outcome on current price and last move, on ForecastBench's 14-day pairs and Marketlens's
