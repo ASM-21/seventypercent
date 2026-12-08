@@ -72,3 +72,47 @@ Brier score on the Democratic win, lower is better. Interval: 5,000 resamples of
 | FiveThirtyEight lite | 0.102 | -0.011 [-0.023, +0.002] |
 
 On all 504 called races it forecast, FiveThirtyEight's classic model put 287 favourites between 90% and 100% (exclusive). They implied 3.2 upsets and produced 1 (P = 0.160 if independent).
+## A third cycle, the other way: 2016 on PredictIt
+
+PredictIt's 2016 congressional markets cover 29 races that can be scored: 12 Senate seats (which party wins) and 17 House incumbents (re-elected or not), priced at the close on November 7, 2016. Outcomes are the official returns as compiled by the MIT Election Data and Science Lab (rules in `sources/midterms2016.py`).
+
+| | Races | Favourite won | Upsets implied | Upsets | P(this many or more), independent |
+|---|---:|---:|---:|---:|---:|
+| All | 29 | 19 | 7.7 | 10 | 0.206 |
+| Democratic favourite | 17 | 8 | 5.1 | 9 | 0.0305 |
+| Republican favourite | 12 | 11 | 2.6 | 1 | |
+
+The miss ran one way: Democratic favourites lost far more often than their prices said and Republican favourites almost never did, the signature of one national swing rather than a general lean in the prices. Race-by-race slope b = 1.18.
+
+| rho | P(this many upsets or more) | P(this many upsets of Democratic favourites or more) |
+|---:|---:|---:|
+| 0.00 | 0.206 | 0.030 |
+| 0.02 | 0.206 | 0.041 |
+| 0.05 | 0.206 | 0.057 |
+| 0.10 | 0.210 | 0.085 |
+| 0.20 | 0.218 | 0.130 |
+| 0.30 | 0.222 | 0.163 |
+
+FiveThirtyEight's 2018 outcomes, checked against the same official returns, agree on 106 of the 106 scored races that are not special elections.
+## Did PredictIt's favourites pay after its fees?
+
+One dollar on each race's favourite at the eve-of-election close, 137 races across 2016 and 2018. PredictIt took 10% of the profit on a winning contract and 5% of each withdrawal. Prices are closing trades (normalised for party markets), not the ask a buyer would have paid, so these returns are an upper bound. Interval: 5,000 resamples of races within each cycle.
+
+| Bet | Return per dollar [95% CI] |
+|---|---|
+| Favourite, no fees | +8.2% [-0.7%, +17.1%] |
+| Favourite, after the profit fee | +5.7% [-2.9%, +14.3%] |
+| Favourite, after both fees | +0.4% [-7.7%, +8.5%] |
+| Underdog, no fees | -54.7% [-71.0%, -36.7%] |
+| Underdog, after both fees | -59.7% [-74.2%, -43.7%] |
+
+By cycle, before fees: 2016 -12.6%, 2018 +13.8%. Favourites won 83.2% of races at an average price of 76.4%; after the profit fee a favourite at those prices needed to win 78.0% of the time to break even.
+
+The same bet on Kalshi's 2026 election-day prices, at Kalshi's taker fee of 0.07 x p x (1 - p) per contract (before rounding up to the cent). The prices are the normalised election-day prices this track scores, not asks, so these are upper bounds too.
+
+| Bet | Races | No fee | After taker fee |
+|---|---:|---|---|
+| Every favourite | 457 | +3.4% [+1.1%, +5.6%] | +2.9% [+0.7%, +5.0%] |
+| Favourites at 90% or more | 375 | +3.0% [+2.8%, +3.2%] | +2.8% [+2.6%, +3.0%] |
+
+The race bootstrap cannot price a loss that never came: the 375 heavy favourites all won, so their interval only reflects which prices were drawn. Read instead how many losses the return could absorb: after the fee, about 10.1 of the heavy favourites would have had to lose to bring the return to zero, against 10.7 that the prices implied. Over every favourite, about 12.3 more losses would have done it.

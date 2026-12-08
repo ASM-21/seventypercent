@@ -8,11 +8,29 @@ which fails the build if the prose and the results disagree. What the literature
 
 Data: ForecastBench's market questions (Polymarket, Manifold, Metaculus, INFER; 2,279 resolved markets, prices
 dated July 2024 to November 2026), Anthral's Kalshi and Metaculus lifetime averages, 147 questions listed on
-both Polymarket and Manifold, Kalshi's election-day prices on the 2026 midterms, PredictIt's prices and
-FiveThirtyEight's forecasts for the 2018 midterms, Marketlens's Polymarket
+both Polymarket and Manifold, Kalshi's election-day prices on the 2026 midterms, PredictIt's prices for the 2016
+and 2018 congressional races with FiveThirtyEight's 2018 forecasts and MEDSL's official returns, Marketlens's Polymarket
 order books with real bids and asks, fifteen days of Kalshi's 15-minute crypto order books, and pm-watcher's closing prices for the
 2026 World Cup on four venues. Sources, licences and pins
 are in [NOTICE](NOTICE) and `src/seventypercent/registry.py`.
+
+## Verdicts at a glance
+
+| # | Claim | Verdict | In one line |
+|---:|---|---|---|
+| [1](#1-when-polymarket-says-70-it-happens-70-of-the-time-mostly-holds-and-it-is-fragile) | "When Polymarket says 70%, it happens 70% of the time" | Holds, fragile | Close overall; some reasonable re-cuts of the data break it |
+| [2](#2-longshots-are-overpriced-holds-on-both-polymarket-and-manifold-not-on-metaculus) | "Longshots are overpriced" | Holds on two venues | Polymarket and Manifold yes, Metaculus no |
+| [3](#3-the-further-out-the-worse-prices-sharpen-as-resolution-nears-and-longshot-overpricing-grows-with-horizon) | "The further out, the worse" | Holds | A replication of Page and Clemen (2013) |
+| [4](#4-real-money-beats-play-money-not-on-the-same-question) | "Real money beats play money" | Fails | Not on the same question |
+| [5](#5-superforecasters-beat-the-market-not-shown-here) | "Superforecasters beat the market" | Not shown | The gap shrinks into noise once questions settled in the gap are removed |
+| [6](#6-election-markets-were-underconfident-in-2026-yes-and-in-2018-but-2016-went-the-other-way-a-shared-swing-explains-part-of-it-and-on-predictit-the-edge-fits-inside-the-fees) | "Election markets were underconfident in 2026" | Narrower | True in 2026 and 2018, reversed in 2016; PredictIt's gap fits inside its fees |
+| [7](#7-two-of-the-public-datasets-have-defects-worth-knowing-about) | (About the data) | Defects found | One lifetime-average column ranks losers above winners |
+| [8](#8-you-can-make-money-fading-longshots-not-after-the-spread) | "You can make money fading longshots" | Fails | Not after the spread |
+| [9](#9-thin-markets-are-less-accurate-not-detectably-when-the-question-is-held-fixed) | "Thin markets are less accurate" | Not detected | No gap when the question is held fixed |
+| [10](#10-market-makers-collect-the-longshot-premium-on-longshot-fills-a-little-across-all-fills-the-resting-side-lost) | "Market makers collect the longshot premium" | Narrower | A little on longshot fills; the resting side lost overall |
+| [11](#11-draws-were-overpriced-at-the-2026-world-cup-no-knockouts-were-scored-as-if-they-could-not-be-drawn) | "Draws were overpriced at the 2026 World Cup" | Fails | An artefact of how knockouts were scored |
+| [12](#12-the-biggest-venue-is-the-most-accurate-and-averaging-venues-beats-any-one-neither-on-one-world-cup) | "The biggest venue is the most accurate; averaging beats any one" | Not shown | Neither, on one World Cup |
+| [13](#13-prices-underreact-a-market-that-just-rose-keeps-rising-not-in-the-test-set-out-and-the-one-lead-failed-a-pre-registered-test) | "Prices underreact" | Fails | The one lead failed a pre-registered test |
 
 ## 1. "When Polymarket says 70%, it happens 70% of the time." Mostly holds, and it is fragile.
 
@@ -95,7 +113,7 @@ Scope: one round, 57 questions, a nine-day information gap.
 Falsified if: a round where forecasts and prices share one timestamp shows superforecasters ahead with an
 interval that excludes zero.
 
-## 6. "Election markets were underconfident in 2026." Yes, and PredictIt was in 2018. A shared swing explains only part of it.
+## 6. "Election markets were underconfident in 2026." Yes, and in 2018, but 2016 went the other way. A shared swing explains part of it, and on PredictIt the edge fits inside the fees.
 
 The election-day favourite won 440 of 457 settled 2026 House, Senate and governor races on Kalshi. The prices
 implied 31.9 upsets; there were 17, and 16 of them went against Republican favourites. Read race by race that
@@ -110,18 +128,35 @@ the favourite won 95 of 108 distinct House and Senate races: 13 upsets where 24.
 independent), b = 3.13. The upsets split across the parties, 9 against Republican favourites (11.7 implied) and
 4 against Democratic favourites (13.0 implied), so a national swing has little to explain: with 30% of the
 uncertainty national, this few upsets still has probability 0.005. The previous day's close gives
-14 upsets where 25.4 were implied. PredictIt listed mostly competitive races, capped stakes at $850 and took
-10% of profits and 5% of withdrawals, which keeps prices away from 0 and 100;
-that is a candidate cause, not tested here. Its 28 favourites at 90% or more, with 1.4 upsets implied, all won, too few to say anything about the
-heavy end.
+14 upsets where 25.4 were implied. Its 28 favourites at 90% or more, with 1.4 upsets implied, all won, too few
+to say anything about the heavy end.
+
+2016 on PredictIt is the counterexample. Scored against the official returns, the favourite won 19 of 29
+Senate seats and House incumbent races: 10 upsets where 7.7 were implied, b = 1.18. Nine of the 10 went
+against Democratic favourites (5.1 implied, p = 0.0305 if independent) and one against a Republican favourite. That is
+one national swing priced too timidly, not a market that discounts its favourites. With 30% of the uncertainty
+national, nine or more Democratic upsets has probability 0.163. So a cycle can miss in either direction, and
+which way it misses follows the national swing.
+
+Is the 2018 gap money left on the table? Backing every PredictIt favourite at the eve-of-election close,
+137 races across 2016 and 2018, returned +8.2% [−0.7%, +17.1%] per dollar before fees and +0.4% [−7.7%, +8.5%]
+after PredictIt's 10% profit fee and 5% withdrawal fee, using closing trades, which flatter the buyer. Before
+fees, 2016 lost (−12.6%) and 2018 won (+13.8%). So PredictIt's underconfidence is about as wide as its fees,
+which is what a market should look like when correcting a price costs more than it pays. Kalshi's fees are far
+smaller. Backing all 457 of its 2026 favourites returned +2.9% [+0.7%, +5.0%] after the taker fee. That is one
+cycle's luck as much as an edge: the heavy favourites all won, and about 10.1 losses among them, against the
+10.7 their prices implied, would have erased the return.
 
 On the same 108 races FiveThirtyEight's final forecast did no better than the market: its classic model scored
 0.093 against the market's 0.092 in Brier score, a difference of −0.001 [−0.013, +0.011]. Its deluxe model,
-which adds expert race ratings, beat the market by +0.012 [+0.002, +0.022].
+which adds expert race ratings, beat the market by +0.012 [+0.002, +0.022]. FiveThirtyEight's outcomes agree
+with the official returns on all 106 races that both cover.
 
-Scope: two elections on two venues. Two cycles cannot say how often this happens.
+Scope: three elections on two venues, and the fee test is two cycles of one venue. Three cycles cannot say how
+often each direction happens.
 
-Falsified if: the 2028 cycle, or other past cycles, show favourites losing at about the rate their prices imply.
+Falsified if: the 2028 cycle, or other past cycles, show favourites losing at about the rate their prices imply,
+or PredictIt favourites in other cycles beat the fees by a clear margin.
 
 ## 7. Two of the public datasets have defects worth knowing about.
 

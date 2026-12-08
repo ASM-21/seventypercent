@@ -182,6 +182,33 @@ SOURCES: dict[str, Source] = {
         note="Daily open, high, low and close for PredictIt's 118 race markets of the 2018 midterms, Jan 2017 to "
         "Dec 2018. No licence file upstream. Downloaded at run time for analysis; never committed here.",
     ),
+    "predictit2016": Source(
+        key="predictit2016",
+        repo="k5cents/predelect",
+        commit="cc973d5878daeeedd4f6e3b15912f11277817252",
+        licence="none stated",
+        redistributable=False,
+        files={
+            "2016/data/DailyMarketData.zip": "45e8a7d3ca39be07d3fbb432cd43b1c17bf4996291effa63a6ed7fdfe34e4c19",
+        },
+        citation="Nicholls, K. (2018). predelect: PredictIt electoral market data, 2016 daily prices.",
+        note="Daily open, high, low and close for PredictIt's 33 congressional markets of the 2016 cycle. No "
+        "licence file upstream. Downloaded at run time for analysis; never committed here.",
+    ),
+    "medsl": Source(
+        key="medsl",
+        repo="MEDSL/constituency-returns",
+        commit="fe67c056502fc09ddb1ace2ff8f87c53233a744e",
+        licence="none stated; compiled from the Clerk of the House's official returns",
+        redistributable=False,
+        files={
+            "1976-2018-house.csv": "e7fc0f913c16d1f143f4b425f4722de2fb5f1d8781d2391096d76c9651a6ce2a",
+            "1976-2018-senate.csv": "8ab824d9acca70ad54dc69f9b191c5cea604cd5bbda2f8777e968cf25bada50e",
+        },
+        citation="MIT Election Data and Science Lab. Constituency-level election returns, 1976-2018.",
+        note="District-level House and state-level Senate returns. Used for the 2016 outcomes and to check "
+        "FiveThirtyEight's 2018 outcomes. Downloaded at run time; never committed here.",
+    ),
     "fte2018": Source(
         key="fte2018",
         repo="fivethirtyeight/data",

@@ -15,8 +15,11 @@ Code is licensed under the Apache License 2.0. Data is not part of that licence 
 - pm-watcher World Cup archive (yixuuuan/pm-watcher): code under MIT; the prices come from Polymarket, Kalshi,
   42 and Predict.fun public endpoints under each venue's terms. Downloaded at run time only and never
   redistributed here.
-- PredictIt 2018 daily market data, as archived in k5cents/predelect: no licence published; the prices come from
-  PredictIt. Downloaded at run time only and never redistributed here.
+- PredictIt 2016 and 2018 daily market data, as archived in k5cents/predelect: no licence published; the prices
+  come from PredictIt. Downloaded at run time only and never redistributed here.
+- MIT Election Data and Science Lab constituency returns, 1976 to 2018 House and Senate (MEDSL/constituency-returns):
+  no licence published in the repository; compiled from the Clerk of the House's official returns. Downloaded
+  at run time only and never redistributed here.
 - FiveThirtyEight 2018 House and Senate forecasts (fivethirtyeight/data, forecast-review): CC BY 4.0, by
   FiveThirtyEight.
 - Manifold and Polymarket pairs (wrongshot/manifold-polymarket-pairs): no licence published. Downloaded at run
