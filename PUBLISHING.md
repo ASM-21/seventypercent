@@ -24,7 +24,7 @@ Everything needed to take this repository public, in one place. Nothing here has
 
 ## After switching to public
 
-1. Create a GitHub release from tag `v0.6.0` with the notes in `docs/release-notes-0.6.0.md`. If Zenodo is
+1. Create a GitHub release from tag `v0.7.0` with the notes in `docs/release-notes-0.7.0.md`. If Zenodo is
    switched on for this repository, the release mints a DOI from `.zenodo.json`.
 2. Add the DOI badge to README.md and the DOI to CITATION.cff (`doi:`), in one commit.
 3. Add the row to the profile README's table: `seventypercent` | "When a prediction market says 70%, it

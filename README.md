@@ -31,7 +31,8 @@ Taking the other side does not pay once the spread is paid.
   −0.026 [−0.056, +0.004] once five questions settled during a nine-day information gap are removed.
 - Election favourites won more often than their prices said. Kalshi's 2026 midterm favourites at 90% or more
   never lost (375 races, 10.7 upsets implied), and a shared national swing explains the party split, not that.
-  PredictIt's 2018 midterm markets had 13 upsets where 24.7 were implied, split across the parties.
+  PredictIt's 2018 midterm markets had 13 upsets where 24.7 were implied, split across the parties. But 2016
+  went the other way, and backing PredictIt's favourites earned about nothing after its fees.
 - The longshot pattern does not pay a taker. Fading Polymarket longshots earned +1.3% per dollar at quoted
   prices, gone once prices are 1.7 cents worse; on real order books, backing favourites at the ask returned
   +0.2% [−1.6%, +1.5%] before fees.
@@ -72,7 +73,7 @@ pytest
 ```
 
 No data is committed: every source is downloaded at run time and checked against its pin. Four of them (the
-Polymarket and Manifold pairs, the Kalshi crypto order books, the World Cup archive and PredictIt's 2018 prices)
+Polymarket and Manifold pairs, the Kalshi crypto order books, the World Cup archive and PredictIt's 2016 and 2018 prices)
 carry no licence that allows redistribution, so only figures derived from them are published here. Licences
 are in [NOTICE](NOTICE).
 
@@ -85,7 +86,7 @@ are in [NOTICE](NOTICE).
 | 3 | Accuracy and bias by horizon | [track3_horizon](reports/track3_horizon.md) |
 | 4 | Real money vs play money | [track4_venues](reports/track4_venues.md) |
 | 5 | Superforecasters vs the market | [track5_experts](reports/track5_experts.md) |
-| 6 | Correlated election outcomes, 2026 and 2018 | [track6_correlated](reports/track6_correlated.md) |
+| 6 | Correlated election outcomes, 2016, 2018 and 2026 | [track6_correlated](reports/track6_correlated.md) |
 | 7 | Data audit | [track7_audit](reports/track7_audit.md) |
 | 8 | Trying to break tracks 1 and 2 | [track8_falsification](reports/track8_falsification.md) |
 | 9 | Does the longshot pattern survive fees and spreads | [track9_fees](reports/track9_fees.md) |

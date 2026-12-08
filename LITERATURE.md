@@ -40,7 +40,7 @@ figure recomputed and attacked.
 - Rothschild, D. (2009). Forecasting elections: comparing prediction markets, polls, and their biases. Public
   Opinion Quarterly 73(5). Compares Intrade prices with polls in 2008 after adjusting each for its known biases,
   the market's favourite-longshot bias among them. Finding 6 sees the same direction on Kalshi's 2026 and
-  PredictIt's 2018 midterm prices, and compares the 2018 prices with FiveThirtyEight's model rather than polls.
+  PredictIt's 2018 midterm prices, the opposite in 2016, and compares the 2018 prices with FiveThirtyEight's model rather than polls.
   Read from the listing only.
 
 ## Momentum and reaction to news

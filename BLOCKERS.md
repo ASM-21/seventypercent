@@ -15,3 +15,7 @@ What limited the analysis, and what would lift each limit.
   but the series are sparse (a median of 13 recorded changes per outcome on Polymarket, 114 on Kalshi), and
   minute, quarter-hour and hourly changes correlate about 0.01 to 0.05 across venues even though levels
   correlate about 0.85. That is too little to say which venue leads. Tick-level data from the venues would lift it.
+- **Later election cycles.** The public PredictIt archive used here (k5cents/predelect) stops on September 29,
+  2020, five weeks before that election, and no pinned public mirror of official 2020 or 2022 House and Senate
+  returns was found. Finding 6 therefore stops at 2018 on PredictIt. A later archive of PredictIt's daily prices
+  and MEDSL's 2020 and 2022 returns would extend it.

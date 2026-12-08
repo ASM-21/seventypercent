@@ -19,6 +19,10 @@ The track tests both readings.
   Democratic and Republican upset counts, and asks whether what happened is
   ordinary.
 
+A third cycle (added in 0.7): 2016 on PredictIt, 29 Senate and House races
+scored against the official returns, and a test of whether backing PredictIt's
+favourites (2016 and 2018) or Kalshi's (2026) paid after each venue's fees.
+
 A second cycle (added in 0.6): the 2018 midterms on PredictIt, 107 House and
 Senate races priced at the close on the eve of the election, next to
 FiveThirtyEight's final forecasts for the same races. The same counts and
@@ -34,7 +38,7 @@ from scipy.stats import norm
 
 from .. import results, stats
 from ..sources import midterms
-from ..sources import midterms2018
+from ..sources import midterms2016, midterms2018
 
 RHOS = (0.0, 0.02, 0.05, 0.1, 0.2, 0.3)
 N_SIM = 20_000
@@ -138,11 +142,14 @@ def run(write: bool = True) -> dict:
     for rho, n in eff.items():
         values[f"rho{rho}_effective_n"] = n
     sims18 = cycle_2018(values)
+    sims16 = cycle_2016(values)
+    predictit_fees(values)
     if write:
         results.write("correlated", values, "observed",
                       "Kalshi 2026 midterm election-day prices; Poisson-binomial under independence, simulation "
                       "under a shared national shock.")
-        results.report("track6_correlated", render(values, sims, buckets) + render_2018(values, sims18))
+        results.report("track6_correlated", render(values, sims, buckets) + render_2018(values, sims18)
+                       + render_2016(values, sims16) + render_fees(values))
     return {"values": values, "sims": sims}
 
 
@@ -160,6 +167,7 @@ def _counts(r: pd.DataFrame, v: dict, pre: str) -> tuple[np.ndarray, np.ndarray,
     v[f"{pre}_upsets"] = int(upset.sum())
     v[f"{pre}_implied_upsets"] = float((1 - p_fav).sum())
     v[f"{pre}_indep_p_total_le"] = float(stats.poisson_binomial(1 - p_fav)[: int(upset.sum()) + 1].sum())
+    v[f"{pre}_indep_p_total_ge"] = float(stats.poisson_binomial(1 - p_fav)[int(upset.sum()):].sum())
     v[f"{pre}_upsets_dem_fav"] = int(upset[fav_dem].sum())
     v[f"{pre}_upsets_rep_fav"] = int(upset[~fav_dem].sum())
     v[f"{pre}_implied_dem_fav"] = float((1 - p_fav[fav_dem]).sum())
@@ -214,6 +222,177 @@ def cycle_2018(v: dict) -> list[dict]:
     v["y2018_538_indep_p_heavy_le"] = float(
         stats.poisson_binomial(1 - pf[hv])[: int((~won[hv]).sum()) + 1].sum())
     return sims
+
+
+PI_PROFIT_FEE, PI_WITHDRAWAL_FEE = 0.10, 0.05
+KALSHI_TAKER = 0.07
+
+
+def cycle_2016(v: dict) -> list[dict]:
+    """PredictIt's 2016 eve-of-election prices on 29 congressional races, scored against the official returns."""
+    r = midterms2016.races()
+    p_fav, fav_dem, heavy = _counts(r, v, "y2016")
+    v["y2016_n_senate"] = int((r["kind"] == "party").sum())
+    v["y2016_n_house"] = int((r["kind"] == "incumbent").sum())
+    up_d, up_r = v["y2016_upsets_dem_fav"], v["y2016_upsets_rep_fav"]
+    v["y2016_n_dem_fav"] = int(fav_dem.sum())
+    v["y2016_indep_p_dem_ge"] = float(
+        stats.poisson_binomial(1 - p_fav[fav_dem])[up_d:].sum())
+    sims = []
+    for rho in RHOS:
+        tot, ud, ur, _ = simulate(r["p_dem"].to_numpy(), fav_dem, rho, heavy=heavy, seed=2)
+        s = {"rho": rho, "p_total_ge": float((tot >= v["y2016_upsets"]).mean()),
+             "p_dem_ge": float((ud >= up_d).mean())}
+        sims.append(s)
+        v[f"y2016_rho{rho}_p_total_ge"] = s["p_total_ge"]
+        v[f"y2016_rho{rho}_p_dem_ge"] = s["p_dem_ge"]
+    # FiveThirtyEight's 2018 outcomes against the official returns, race by race.
+    c = midterms2016.check_2018()
+    v["y2018_returns_checked"] = int(len(c))
+    v["y2018_returns_disagree"] = int((c["y_dem_538"] != c["y_dem_returns"]).sum())
+    return sims
+
+
+def _fav_returns(r: pd.DataFrame) -> dict[str, np.ndarray]:
+    """Return per dollar of backing each race's favourite, and its underdog, at the close, with and without fees."""
+    p = r["p_fav"].to_numpy()
+    w = r["fav_won"].to_numpy()
+    out = {}
+    for side, price, win in (("favourite", p, w), ("underdog", 1 - p, 1 - w)):
+        gross = np.where(win == 1, 1 / price - 1, -1.0)
+        net = np.where(win == 1, (1 - PI_PROFIT_FEE) * (1 - price) / price, -1.0)
+        out[f"{side}_none"] = gross
+        out[f"{side}_profit_fee"] = net
+        out[f"{side}_both_fees"] = (1 + net) * (1 - PI_WITHDRAWAL_FEE) - 1
+    return out
+
+
+def predictit_fees(v: dict) -> None:
+    """Did backing PredictIt's favourites pay once PredictIt's own fees are taken?
+
+    PredictIt took 10% of the profit on a winning contract and 5% of every withdrawal. A fee band of that width
+    lets prices sit short of the true probability without anyone being able to profit from correcting them, so
+    underconfidence that does not survive the fees is not money left on the table.
+    """
+    r = pd.concat([midterms2016.races().assign(cycle=2016), midterms2018.races().assign(cycle=2018)],
+                  ignore_index=True)
+    v["pi_n_races"] = int(len(r))
+    rets = _fav_returns(r)
+    rng = np.random.default_rng(2016)
+    # Resample races within each cycle, so each bootstrap sample keeps the two cycles' sizes.
+    idx = [np.flatnonzero(r["cycle"].to_numpy() == c) for c in (2016, 2018)]
+    picks = [np.concatenate([rng.choice(i, len(i)) for i in idx]) for _ in range(N_BOOT_2018)]
+    for k, x in rets.items():
+        v[f"pi_{k}"] = float(x.mean())
+        v[f"pi_{k}_ci_low"], v[f"pi_{k}_ci_high"] = stats.ci(np.array([x[i].mean() for i in picks]))
+    for c in (2016, 2018):
+        m = r["cycle"].to_numpy() == c
+        for k in ("favourite_none", "favourite_profit_fee"):
+            v[f"pi{c}_{k}"] = float(rets[k][m].mean())
+    v["pi_fav_win_rate"] = float(r["fav_won"].mean())
+    v["pi_fav_mean_price"] = float(r["p_fav"].mean())
+    v["pi_fav_breakeven_after_profit_fee"] = float(
+        (r["p_fav"] / (r["p_fav"] + (1 - PI_PROFIT_FEE) * (1 - r["p_fav"]))).mean())
+
+    # The same bet on Kalshi in 2026, at Kalshi's taker fee of 0.07 x p x (1 - p) per contract.
+    k = midterms.races()
+    p = k["p_fav"].to_numpy()
+    w = k["fav_won"].to_numpy()
+    picks = [rng.integers(0, len(p), len(p)) for _ in range(N_BOOT_2018)]
+    for name, m in (("all", np.ones(len(p), bool)), ("heavy", p >= HEAVY)):
+        for fee_name, fee in (("none", 0.0), ("taker", KALSHI_TAKER * p * (1 - p))):
+            x = np.where(m, w / (p + fee) - 1, np.nan)
+            key = f"kalshi_{name}_{fee_name}"
+            v[key] = float(np.nanmean(x))
+            v[f"{key}_ci_low"], v[f"{key}_ci_high"] = stats.ci(np.array([np.nanmean(x[i]) for i in picks]))
+        v[f"kalshi_{name}_n"] = int(m.sum())
+        # How many of these favourites would have had to lose, at the average stake's payout, to wipe the return out.
+        cost = p + KALSHI_TAKER * p * (1 - p)
+        v[f"kalshi_{name}_breakeven_losses"] = float(np.nansum(np.where(m, w / cost - 1, np.nan))
+                                                     / np.mean(1 / cost[m]))
+        v[f"kalshi_{name}_implied_upsets"] = float((1 - p[m]).sum())
+
+
+def render_2016(v: dict, sims: list[dict]) -> str:
+    L = [
+        "## A third cycle, the other way: 2016 on PredictIt",
+        "",
+        f"PredictIt's 2016 congressional markets cover {v['y2016_n_races']} races that can be scored: "
+        f"{v['y2016_n_senate']} Senate seats (which party wins) and {v['y2016_n_house']} House incumbents (re-elected "
+        "or not), priced at the close on November 7, 2016. Outcomes are the official returns as compiled by the "
+        "MIT Election Data and Science Lab (rules in `sources/midterms2016.py`).",
+        "",
+        "| | Races | Favourite won | Upsets implied | Upsets | P(this many or more), independent |",
+        "|---|---:|---:|---:|---:|---:|",
+        f"| All | {v['y2016_n_races']} | {v['y2016_fav_won']} | {v['y2016_implied_upsets']:.1f} | {v['y2016_upsets']} | "
+        f"{v['y2016_indep_p_total_ge']:.3f} |",
+        f"| Democratic favourite | {v['y2016_n_dem_fav']} | {v['y2016_n_dem_fav'] - v['y2016_upsets_dem_fav']} | "
+        f"{v['y2016_implied_dem_fav']:.1f} | {v['y2016_upsets_dem_fav']} | {v['y2016_indep_p_dem_ge']:.4f} |",
+        f"| Republican favourite | {v['y2016_n_races'] - v['y2016_n_dem_fav']} | "
+        f"{v['y2016_n_races'] - v['y2016_n_dem_fav'] - v['y2016_upsets_rep_fav']} | "
+        f"{v['y2016_implied_rep_fav']:.1f} | {v['y2016_upsets_rep_fav']} | |",
+    ]
+    L += [
+        "",
+        "The miss ran one way: Democratic favourites lost far more often than their prices said and Republican "
+        "favourites almost never did, the signature of one national swing rather than a general lean in the "
+        f"prices. Race-by-race slope b = {v['y2016_slope_b']:.2f}.",
+        "",
+        "| rho | P(this many upsets or more) | P(this many upsets of Democratic favourites or more) |",
+        "|---:|---:|---:|",
+        *[f"| {s['rho']:.2f} | {s['p_total_ge']:.3f} | {s['p_dem_ge']:.3f} |" for s in sims],
+        "",
+        f"FiveThirtyEight's 2018 outcomes, checked against the same official returns, agree on "
+        f"{v['y2018_returns_checked'] - v['y2018_returns_disagree']} of the {v['y2018_returns_checked']} scored races "
+        "that are not special elections.",
+        "",
+    ]
+    return "\n".join(L)
+
+
+def render_fees(v: dict) -> str:
+    def row(label, k):
+        return (f"| {label} | {v[f'pi_{k}']:+.1%} [{v[f'pi_{k}_ci_low']:+.1%}, {v[f'pi_{k}_ci_high']:+.1%}] |")
+    L = [
+        "## Did PredictIt's favourites pay after its fees?",
+        "",
+        f"One dollar on each race's favourite at the eve-of-election close, {v['pi_n_races']} races across 2016 "
+        "and 2018. PredictIt took 10% of the profit on a winning contract and 5% of each withdrawal. Prices are "
+        "closing trades (normalised for party markets), not the ask a buyer would have paid, so these returns are "
+        "an upper bound. Interval: 5,000 resamples of races within each cycle.",
+        "",
+        "| Bet | Return per dollar [95% CI] |",
+        "|---|---|",
+        row("Favourite, no fees", "favourite_none"),
+        row("Favourite, after the profit fee", "favourite_profit_fee"),
+        row("Favourite, after both fees", "favourite_both_fees"),
+        row("Underdog, no fees", "underdog_none"),
+        row("Underdog, after both fees", "underdog_both_fees"),
+        "",
+        f"By cycle, before fees: 2016 {v['pi2016_favourite_none']:+.1%}, 2018 {v['pi2018_favourite_none']:+.1%}. "
+        f"Favourites won {v['pi_fav_win_rate']:.1%} of races at an average price of {v['pi_fav_mean_price']:.1%}; "
+        f"after the profit fee a favourite at those prices needed to win {v['pi_fav_breakeven_after_profit_fee']:.1%} "
+        "of the time to break even.",
+        "",
+        "The same bet on Kalshi's 2026 election-day prices, at Kalshi's taker fee of 0.07 x p x (1 - p) per contract "
+        "(before rounding up to the cent). The prices are the normalised election-day prices this track scores, not "
+        "asks, so these are upper bounds too.",
+        "",
+        "| Bet | Races | No fee | After taker fee |",
+        "|---|---:|---|---|",
+        *[f"| {lab} | {v[f'kalshi_{n}_n']} | "
+          + " | ".join(f"{v[f'kalshi_{n}_{f}']:+.1%} [{v[f'kalshi_{n}_{f}_ci_low']:+.1%}, "
+                       f"{v[f'kalshi_{n}_{f}_ci_high']:+.1%}]" for f in ("none", "taker")) + " |"
+          for lab, n in (("Every favourite", "all"), ("Favourites at 90% or more", "heavy"))],
+        "",
+        f"The race bootstrap cannot price a loss that never came: the {v['kalshi_heavy_n']} heavy favourites all won, so "
+        "their interval only reflects which prices were drawn. Read instead how many losses the return could absorb: "
+        f"after the fee, about {v['kalshi_heavy_breakeven_losses']:.1f} of the heavy favourites would have had to lose "
+        f"to bring the return to zero, against {v['kalshi_heavy_implied_upsets']:.1f} that the prices implied. Over "
+        f"every favourite, about {v['kalshi_all_breakeven_losses']:.1f} more losses would have done it.",
+        "",
+    ]
+    return "\n".join(L)
 
 
 def render_2018(v: dict, sims: list[dict]) -> str:

@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.7.0
+
+- Track 6: a third cycle, PredictIt's 2016 congressional prices on 29 Senate and House races, scored against the
+  MIT Election Data and Science Lab's official returns (two new pinned sources). 2016 went the other way: 10
+  upsets where 7.7 were implied, 9 of them against Democratic favourites. FiveThirtyEight's 2018 outcomes agree
+  with the official returns on all 106 races both cover.
+- Track 6: fee-adjusted returns. Backing PredictIt's favourites (137 races, 2016 and 2018) returned about nothing
+  after its 10% profit and 5% withdrawal fees; backing Kalshi's 2026 favourites returned +2.9% after the taker
+  fee, about what the missing upsets were worth. Finding 6 retitled and rewritten.
+- FINDINGS.md opens with a verdict table, one row per claim, linked to each finding.
+- BLOCKERS.md: why 2020 and 2022 are not in finding 6 yet.
+
 ## 0.6.0
 
 - Track 6: the 2018 midterms on PredictIt (108 races) and FiveThirtyEight's forecasts on the same races, two new

@@ -11,5 +11,6 @@ Candidate next tracks, roughly in order of what they would add.
 4. Finding 13's mid-price lead. The pre-registered Kalshi test failed; the cut is still open on play money over
    weeks, and a fresh ForecastBench round with the cut fixed in advance would settle it.
 5. Language-model forecasts vs markets on the same ForecastBench questions.
-6. More election cycles for finding 6. 2018 is done on PredictIt; 2020 and 2022, with PredictIt's fees modelled,
-   would say whether the underconfidence survives them.
+6. More election cycles for finding 6. 2016 and 2018 are done on PredictIt, with its fees modelled. 2020 and
+   2022 need PredictIt prices through election eve and official returns, neither found in a public mirror yet
+   (see BLOCKERS.md).

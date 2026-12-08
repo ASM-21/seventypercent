@@ -80,6 +80,13 @@ def test_a_shared_shock_widens_the_spread_but_keeps_the_mean():
     ("correlated.y2018_market_minus_538_classic_ci_low", -1, 0),
     ("correlated.y2018_market_minus_538_classic_ci_high", 0, 1),
     ("correlated.y2018_rho0.3_p_total_le", 0, 0.05),
+    ("correlated.y2016_n_races", 29, 29),
+    ("correlated.y2016_upsets_dem_fav", 9, 9),
+    ("correlated.y2018_returns_disagree", 0, 0),
+    ("correlated.pi_n_races", 137, 137),
+    ("correlated.pi_favourite_both_fees_ci_low", -1, 0),
+    ("correlated.pi_favourite_both_fees_ci_high", 0, 1),
+    ("correlated.kalshi_all_taker_ci_low", 0, 1),
     ("liquidity.comparisons_excluding_zero", 0, 0),
     ("liquidity.kalshi_label_agrees_with_final_mid", 0.99, 1),
     ("makers.trades", 1_120_031, 1_120_031),
@@ -136,6 +143,13 @@ def test_sources_load_with_expected_sizes():
     assert len(r) == 108
     assert r["race"].is_unique
     assert r["p_dem"].between(0, 1).all()
+    from seventypercent.sources import midterms2016
+
+    r = midterms2016.races()
+    assert len(r) == 29
+    assert r["race"].is_unique
+    assert r["p_dem"].between(0, 1).all()
+    assert (midterms2016.check_2018()["y_dem_538"] == midterms2016.check_2018()["y_dem_returns"]).all()
     assert len(marketlens.trades()) == 1_120_031
     from seventypercent.sources import pmwatcher
 
@@ -264,3 +278,17 @@ def test_predictit_2018_symbols_map_to_races():
     assert _race_from_symbol("NY22.2018") == "NY-22"
     assert _race_from_symbol("CA48.2018") == "CA-48"
     assert _race_from_symbol("PARTY.MNSEN.18") == "MN-S2"
+
+
+def test_predictit_fee_returns_on_a_toy_sample():
+    import pandas as pd
+
+    from seventypercent.tracks.correlated import _fav_returns
+
+    r = pd.DataFrame({"p_fav": [0.8, 0.8], "fav_won": [1, 0]})
+    x = _fav_returns(r)
+    assert x["favourite_none"].tolist() == pytest.approx([0.25, -1.0])
+    # 10% of the 0.20 profit on a 0.80 contract, per dollar staked.
+    assert x["favourite_profit_fee"][0] == pytest.approx(0.9 * 0.2 / 0.8)
+    assert x["favourite_both_fees"][0] == pytest.approx((1 + 0.9 * 0.2 / 0.8) * 0.95 - 1)
+    assert x["underdog_none"].tolist() == pytest.approx([-1.0, 4.0])
