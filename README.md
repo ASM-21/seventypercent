@@ -14,7 +14,7 @@ This repository tests thirteen folk claims about prediction markets against publ
 to break each answer, and fails its own build if the prose drifts from the numbers.
 
 **Short answer.** The rule roughly holds on Polymarket and fails on Manifold, and where prices miss, they miss
-in one direction: longshots priced too high, favourites too low, in crypto windows and in two election cycles.
+in one direction: longshots priced too high, favourites too low, in crypto windows and in two of three election cycles.
 Taking the other side does not pay once the spread is paid.
 
 ## What it finds
@@ -72,9 +72,9 @@ seventypercent all      # fetch, all thirteen tracks, then the prose guard
 pytest
 ```
 
-No data is committed: every source is downloaded at run time and checked against its pin. Four of them (the
-Polymarket and Manifold pairs, the Kalshi crypto order books, the World Cup archive and PredictIt's 2016 and 2018 prices)
-carry no licence that allows redistribution, so only figures derived from them are published here. Licences
+No data is committed: every source is downloaded at run time and checked against its pin. Five of them (the
+Polymarket and Manifold pairs, the Kalshi crypto order books, the World Cup archive, PredictIt's 2016 and 2018
+prices and MEDSL's compiled election returns) carry no licence that allows redistribution, so only figures derived from them are published here. Licences
 are in [NOTICE](NOTICE).
 
 ## Tracks
