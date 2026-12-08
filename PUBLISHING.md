@@ -1,6 +1,18 @@
 # Publishing seventypercent
 
-Everything needed to take this repository public, in one place. Nothing here has been done yet.
+Everything needed to take this repository public, in one place. The repository is private; switching it to
+public, creating the release and minting the DOI are the owner's steps and none has been done.
+
+Pre-publication checks, last run on version 0.7.0 (December 8, 2026), all passed:
+
+- Authorship: every commit is authored as Andrew Morrissey with the GitHub noreply address; squash merges show
+  GitHub as committer, which is normal.
+- CI green on `main`: fetch from every pinned source, 106 tests, prose guard with 159 registered figures.
+- No data committed: no csv, parquet or zip files are tracked. Sources without a redistribution licence (five
+  of twelve) are fetched at run time only; `results/` and `reports/` hold derived figures.
+- No employer name, personal contact details, secrets or placeholder text in tracked files.
+- Every relative link in the Markdown files resolves.
+- Licence metadata agrees: Apache-2.0 in LICENSE, pyproject.toml, CITATION.cff and `.zenodo.json`.
 
 ## Repository settings
 
@@ -24,8 +36,10 @@ Everything needed to take this repository public, in one place. Nothing here has
 
 ## After switching to public
 
-1. Create a GitHub release from tag `v0.7.0` with the notes in `docs/release-notes-0.7.0.md`. If Zenodo is
+1. If the release day is not December 8, 2026, update `date-released` in CITATION.cff first.
+2. Create a GitHub release from tag `v0.7.0` with the notes in `docs/release-notes-0.7.0.md`. If Zenodo is
    switched on for this repository, the release mints a DOI from `.zenodo.json`.
-2. Add the DOI badge to README.md and the DOI to CITATION.cff (`doi:`), in one commit.
-3. Add the row to the profile README's table: `seventypercent` | "When a prediction market says 70%, it
+3. Add the DOI badge to README.md and the DOI to CITATION.cff (`doi:`), in one commit.
+4. Set the description, topics and website above in the repository settings.
+5. Add the row to the profile README's table: `seventypercent` | "When a prediction market says 70%, it
    happens 70% of the time." | Narrower than claimed.
