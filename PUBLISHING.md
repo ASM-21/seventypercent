@@ -1,7 +1,8 @@
 # Publishing seventypercent
 
-Everything needed to take this repository public, in one place. The repository is private; switching it to
-public, creating the release and minting the DOI are the owner's steps and none has been done.
+Everything needed to take this repository public, in one place. The repository went public on December 14,
+2026, with release 0.7.0 (tag `seventypercentv0.7.0`). Still open: the repository description and topics
+below, and the DOI badge once Zenodo has minted one.
 
 Pre-publication checks, last run on version 0.7.0 (December 8, 2026), all passed:
 
@@ -36,10 +37,10 @@ Pre-publication checks, last run on version 0.7.0 (December 8, 2026), all passed
 
 ## After switching to public
 
-1. If the release day is not December 8, 2026, update `date-released` in CITATION.cff first.
-2. Create a GitHub release from tag `v0.7.0` with the notes in `docs/release-notes-0.7.0.md`. If Zenodo is
+1. Done: `date-released` in CITATION.cff is the release day, December 14, 2026.
+2. Done: GitHub release from tag `seventypercentv0.7.0` with the notes in `docs/release-notes-0.7.0.md`. If Zenodo is
    switched on for this repository, the release mints a DOI from `.zenodo.json`.
 3. Add the DOI badge to README.md and the DOI to CITATION.cff (`doi:`), in one commit.
 4. Set the description, topics and website above in the repository settings.
-5. Add the row to the profile README's table: `seventypercent` | "When a prediction market says 70%, it
+5. Profile README row: proposed in ASM-21/ASM-21 pull request 2. Add the row to the profile README's table: `seventypercent` | "When a prediction market says 70%, it
    happens 70% of the time." | Narrower than claimed.
